@@ -13,7 +13,7 @@ Site estático (HTML, CSS e JavaScript puros) feito para o GitHub Pages. Um ende
 | Aparelhos, preços, vendido/disponível (`ativo:true/false`), cases | `data/estoque.js` |
 | Fotos dos aparelhos | `assets/img/estoque/` (e o nome no `data/estoque.js`) |
 | WhatsApp, Instagram, taxas do cartão, destaques, "atualizado em", endereço, horário | `data/loja.js` |
-| Preços de compra, margens, custos de bateria, descontos | `data/avaliacao-comercial.js` |
+| Valores-base líquidos, custos de bateria e descontos | `data/avaliacao-comercial.js` |
 | Modelos, cores e fotos da avaliação | `data/avaliacao-modelos.js` |
 | Regras de cálculo (sem interface) | `assets/js/avaliacao-motor.js` |
 | Telas e imagem do resultado da avaliação | `assets/js/avaliacao-ui.js` |
@@ -31,6 +31,14 @@ Todos os links são relativos, então funciona tanto em `usuario.github.io/repos
 
 ## Segurança dos dados da avaliação
 
-**Atenção:** enquanto o site estiver só no GitHub Pages, `data/avaliacao-comercial.js` é público. Qualquer pessoa consegue ver os preços de compra, as margens e os custos. Ofuscar o código não resolve.
+**Atenção:** enquanto o site estiver só no GitHub Pages, `data/avaliacao-comercial.js` é público. O arquivo contém os valores-base líquidos e os ajustes, mas não contém a tabela de preços de venda nem as margens separadamente. Ainda é possível inspecionar as ofertas e estimar as margens. Ofuscar o código não resolve.
 
 O projeto já está separado para a mudança futura: motor (`avaliacao-motor.js`) e dados (`avaliacao-comercial.js`) não dependem da interface. Para proteger, o motor e os dados vão para um Cloudflare Worker, que recebe as respostas do cliente e devolve só o valor. Na interface, `avaliar()` é chamada em 3 pontos (`resultado`, `prep` e `makeImg`) e precisará virar uma chamada assíncrona. Depois disso, `avaliacao-comercial.js` sai do repositório público.
+
+## Atualizações comerciais por planilha
+
+- Usar os dados de preços e margens da aba Precos e os descontos de caixa e regras gerais da planilha Base de Avaliação.
+- Usar a planilha Importação Baterias e Cores como fonte mais recente de custos de bateria e descontos por cor.
+- Não incluir iPhone 13 mini, iPhone 16e, iPhone 17e nem iPhone Air (17 Air) em futuras planilhas ou no simulador: não são aceitos como entrada.
+- Calcular o valor-base (venda à vista menos margem menos reserva) antes de publicar. Não publicar as planilhas privadas.
+- Capacidades sem valores completos devem ficar indisponíveis. O iPhone 18 Pro Max e o iPhone 18 Pro ainda estão indisponíveis.

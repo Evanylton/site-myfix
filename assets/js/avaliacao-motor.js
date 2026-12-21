@@ -1,10 +1,10 @@
-/* MOTOR DE AVALIAÇÃO: regras de cálculo, sem interface. Copiado sem alterações do simulador original. */
+/* MOTOR DE AVALIAÇÃO: regras de cálculo, sem interface. Valores-base líquidos importados da planilha. */
 // @core-start
 function avaliar(a,C=CONFIG){
- const p=(PRECO[a.modelo]||{})[a.arm],bc=BAT[a.modelo];
- if(!p||bc==null)return{s:"erro",msg:"Parâmetro comercial ausente para este modelo/armazenamento."};
+ const p=(BASE[a.modelo]||{})[a.arm],bc=BAT[a.modelo];
+ if(!Number.isFinite(p)||!Number.isFinite(bc))return{s:"erro",msg:"Parâmetro comercial ausente para este modelo/armazenamento."};
  if(a.defeitos&&a.defeitos.length||a.pecas&&a.pecas.length||[a.tela,a.traseira,a.laterais].includes("reparo"))return{s:"presencial"};
- let v=p[0]-p[1]-C.reserva,bat=0;
+ let v=p,bat=0;
  if(a.orig==="outra")bat=-bc;
  else{const h=+a.saude;bat=h>=C.bateria.bonusMin?C.bateria.bonus:h>=C.bateria.neutroMin?0:-bc}
  v+=bat;

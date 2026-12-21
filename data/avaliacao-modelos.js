@@ -1,5 +1,5 @@
 /* Modelos, cores e imagens exibidos na avaliação. */
-// modelos oficiais exibidos (ordem decrescente). img: coloque aqui a URL da foto de cada modelo, se tiver.
+// Modelos aceitos na avaliação. Não receber iPhone 13 mini, 16e, 17e ou Air.
 const LISTA=["18 Pro Max","18 Pro","17 Pro Max","17 Pro","17","16 Pro Max","16 Pro","16 Plus","16","15 Pro Max","15 Pro","15 Plus","15","14 Pro Max","14 Pro","14 Plus","14","13 Pro Max","13 Pro","13"];
 // Imagens reais (opcional): IMG["17 Pro Max"]={default:"url","Prateado":"url",...}. Sem URL, usa o desenho provisório.
 const IMG={
@@ -31,3 +31,115 @@ const P18=["Preto","Prateado","Glacier","Bordô"];
 const CORES={"13":["Meia-noite","Estelar","Azul","Rosa","Verde","(PRODUCT)RED"],"14":["Meia-noite","Estelar","Azul","Roxo","Amarelo","(PRODUCT)RED"],"15":["Preto","Azul","Verde","Amarelo","Rosa"],"16":["Preto","Branco","Rosa","Verde-acinzentado","Ultramarino"],"17":["Preto","Branco","Azul-névoa","Sálvia","Lavanda"],
 "13 Pro":P13,"13 Pro Max":P13,"14 Pro":P14,"14 Pro Max":P14,"15 Pro":P15,"15 Pro Max":P15,"16 Pro":P16,"16 Pro Max":P16,"17 Pro Max":P17,"17 Pro":P17,"18 Pro":P18,"18 Pro Max":P18};
 Object.assign(CORES,{"14 Plus":CORES["14"],"15 Plus":CORES["15"],"16 Plus":CORES["16"]});
+
+// Capacidades cadastradas pelas planilhas (GB; 1024 = 1 TB, 2048 = 2 TB).
+const CAPACIDADES={
+  "18 Pro Max": [
+    256,
+    512,
+    1024,
+    2048
+  ],
+  "18 Pro": [
+    256,
+    512,
+    1024,
+    2048
+  ],
+  "17 Pro Max": [
+    256,
+    512,
+    1024,
+    2048
+  ],
+  "17 Pro": [
+    256,
+    512,
+    1024
+  ],
+  "17": [
+    256,
+    512
+  ],
+  "16 Pro Max": [
+    256,
+    512,
+    1024
+  ],
+  "16 Pro": [
+    128,
+    256,
+    512,
+    1024
+  ],
+  "16 Plus": [
+    128,
+    256,
+    512
+  ],
+  "16": [
+    128,
+    256,
+    512
+  ],
+  "15 Pro Max": [
+    256,
+    512,
+    1024
+  ],
+  "15 Pro": [
+    128,
+    256,
+    512,
+    1024
+  ],
+  "15 Plus": [
+    128,
+    256,
+    512
+  ],
+  "15": [
+    128,
+    256,
+    512
+  ],
+  "14 Pro Max": [
+    128,
+    256,
+    512,
+    1024
+  ],
+  "14 Pro": [
+    128,
+    256,
+    512,
+    1024
+  ],
+  "14 Plus": [
+    128,
+    256,
+    512
+  ],
+  "14": [
+    128,
+    256,
+    512
+  ],
+  "13 Pro Max": [
+    128,
+    256,
+    512,
+    1024
+  ],
+  "13 Pro": [
+    128,
+    256,
+    512,
+    1024
+  ],
+  "13": [
+    128,
+    256,
+    512
+  ]
+};
