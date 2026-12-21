@@ -37,7 +37,10 @@ h2{font-size:13px;margin:22px 0 10px;color:var(--tx2);font-weight:600;text-trans
 /* Fotos dos modelos na avaliação */
 .pv img.ph,.res img.ph{height:120px;width:auto;max-width:100%;object-fit:contain;border-radius:8px}
 .res img.ph{height:144px}
-.pic-note{display:block;font-size:11px;color:var(--tx2);margin:0 0 10px;text-align:center}
 
 /* Indicador discreto de pergunta respondida. */
-.pch small .qcheck{display:inline-block;margin-left:5px;color:var(--ok);font-size:13px;font-weight:600;line-height:1;vertical-align:baseline}
+.pch small .qcheck,.loyalty-title .qcheck{display:inline-block;margin-left:5px;color:var(--ok);font-size:13px;font-weight:600;line-height:1;vertical-align:baseline}
+
+.loyalty-title .qcheck{font-size:16px;vertical-align:middle}
+.bonus-myfix{color:#238443;font-size:15px;font-weight:600;margin:0 0 4px}
+.bonus-note{margin:0 0 16px}

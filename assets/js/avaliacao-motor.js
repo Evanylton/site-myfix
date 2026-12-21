@@ -11,6 +11,8 @@ function avaliar(a,C=CONFIG){
  const nM=[a.tela,a.traseira,a.laterais].filter(x=>x==="fortes").length;if(nM)v-=C.descMarcas+(nM-1)*C.descMarcasExtra;
  v-=(C.cor[a.modelo]||{})[a.cor]||0;
  v+=(a.caixa==="sim"?C.caixa.sim:(C.caixaNao[a.modelo]??C.caixa.nao))+C.cabo[a.cabo];
- return v<=0?{s:"presencial"}:{s:"ok",valor:v,bat};
+ if(v<=0)return{s:"presencial"};
+ const bonusMyFix=a.comprouMyFix==="sim"?150:0;
+ return{s:"ok",valor:v+bonusMyFix,bat,bonusMyFix};
 }
 // @core-end
