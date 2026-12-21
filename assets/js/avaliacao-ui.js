@@ -57,9 +57,23 @@ function pick(k,v){const a=S.a;S.open=null;
  }
  draw(true)}
 function preview(){const a=S.a,s=S.step;if(!a.modelo||s>=RESULT)return"";
- const r=[];if(s>0&&a.cor)r.push(["Cor",a.cor]);if(s>1&&batteryDone(a))r.push(["Bateria",faixa(a.saude)+" · "+ORIG[a.orig]]);if(s>1&&funcDone(a)&&repairDone(a))r.push(["Funcionamento","Perfeito, sem reparos"]);if(s>2){const m=marcas(a);r.push(["Conservação",m.length?"Marcas fortes: "+lista(m):"Bom estado"])}
- const pic=imgOf(a.modelo,a.cor)?`<img class="ph" src="${imgOf(a.modelo,a.cor)}" alt="${nome(a.modelo)}" width="120" height="120">`:phone(a.cor||(CORES[a.modelo]||[])[0],/Pro|Air/.test(a.modelo));
- return `<div class="pv"><div class="pt1">${nome(a.modelo).toUpperCase()}${a.arm?`<em>${armFmt(a.arm)}</em>`:""}</div>${pic}${r.length?`<div class="pg">${r.map(x=>`<div data-summary="${x[0]}"><small>${x[0]}</small><b>${x[1]}</b></div>`).join("")}</div>`:""}</div>`}
+ const r=[];
+ if(a.arm)r.push(["Armazenamento",armFmt(a.arm)]);
+ if(a.cor)r.push(["Cor",a.cor]);
+ if(s>=1&&a.saude)r.push(["Saúde da bateria",faixa(a.saude)]);
+ if(s>=1&&a.orig)r.push(["Procedência da bateria",ORIG[a.orig]]);
+ if(s>=1&&funcDone(a)){
+  const func=a.func==="sim"?"Perfeito":"Com problemas";
+  r.push(["Funcionamento",func+(repairDone(a)?(a.fezReparo==="nao"?", sem reparos":", com reparos"):"")]);
+ }
+ if(s>=2){
+  const partes=[["Tela",a.tela],["Traseira",a.traseira],["Laterais",a.laterais]],respondidas=partes.filter(x=>x[1]);
+  if(respondidas.length===3){const m=marcas(a);r.push(["Conservação",manualLooks(a)?"Requer reparo":m.length?"Marcas fortes: "+lista(m):"Bom estado"])}
+  else if(respondidas.length)r.push(["Conservação",respondidas.map(([label,v])=>label.toLowerCase()+": "+(v==="ok"?"bom estado":v==="fortes"?"marcas fortes":"requer reparo")).join(" · ")]);
+ }
+ if(s>=3&&(a.caixa||a.cabo))r.push(["Acessórios",[a.caixa?"Caixa: "+(a.caixa==="sim"?"sim":"não"):"",a.cabo?"Cabo: "+(a.cabo==="sim"?"sim":"não"):""].filter(Boolean).join(" · ")]);
+ const pic=imgOf(a.modelo,a.cor)?`<img class="ph" src="${imgOf(a.modelo,a.cor)}" alt="${nome(a.modelo)}" width="88" height="88">`:phone(a.cor||(CORES[a.modelo]||[])[0],/Pro|Air/.test(a.modelo));
+ return `<div class="pv"><div class="pv-device"><div class="pt1">${nome(a.modelo)}</div>${pic}</div>${r.length?`<div class="pg">${r.map(x=>`<div data-summary="${x[0]}"><small>${x[0]}</small><b>${x[1]}</b></div>`).join("")}</div>`:""}</div>`}
 const ico={tela:'<svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 5h4"/></svg>',traseira:'<svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="10.5" cy="7" r="1.6"/><circle cx="10.5" cy="12" r="1.6"/><circle cx="13.5" cy="9.5" r="1.1"/></svg>',laterais:'<svg viewBox="0 0 24 24"><rect x="9.5" y="2.5" width="5" height="19" rx="2"/><path d="M12 7v2"/></svg>'};
 const OKL="Excelente ou com pequenas marcas de uso";
 const questionCheck=valid=>valid?'<span class="qcheck" role="img" aria-label="Respondida">✓</span>':"";
@@ -152,7 +166,8 @@ function draw(reveal=false){
  const oldSummary=new Set([...app.querySelectorAll("[data-summary]")].map(el=>el.dataset.summary));
  const oldPic=app.querySelector(".pv img.ph"),active=document.activeElement?.dataset?.choice;
  S.anim=false;
- app.innerHTML=(S.step?`<button class="bk" onclick="voltar()">‹ Voltar</button>`:"")+(S.step===RESULT?resultado(an):preview()+`<div class="step-body${an}">${STEPS[S.step]()}</div>`);
+ $("simulador")?.setAttribute("data-mode",S.step===RESULT?"result":"questions");
+ app.innerHTML=(S.step?`<button class="bk" onclick="voltar()">‹ Voltar</button>`:"")+(S.step===RESULT?resultado(an):preview()+`<div class="step-body stage-${S.step}${an}">${STEPS[S.step]()}</div>`);
  const pic=app.querySelector(".pv img.ph");
  if(pic&&oldPic&&pic.getAttribute("src")===oldPic.getAttribute("src")){oldPic.classList.remove("image-in");pic.replaceWith(oldPic)}
  else if(pic)pic.classList.add("image-in");
