@@ -23,7 +23,7 @@ function trocaUrl(a){return wa("Olá, vim do catálogo ✅\n\nTenho interesse no
 function capaUrl(c){return wa("Olá! Tenho interesse na capa "+c.nome+" ("+BRL(c.preco)+" à vista ou "+c.parcelas+"x de "+BRL(c.preco/c.parcelas)+" sem juros). Meu iPhone é o: ")}
 function aviso(t){var e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(aviso.t);aviso.t=setTimeout(function(){e.style.display="none"},2600)}
 /* avaliação feita no simulador, guardada neste aparelho por 7 dias */
-function ctx(){try{var c=JSON.parse(localStorage.getItem("myfix_avaliacao")||"null");if(c&&c.valor>0&&Date.now()-c.em<6048e5)return c}catch(e){}return null}
+function ctx(){try{var c=JSON.parse(localStorage.getItem("myfix_avaliacao_v2")||"null");if(c&&c.valor>0&&Date.now()-c.em<6048e5)return c}catch(e){}return null}
 function banner(){var c=ctx();
  if(c)return'<aside class="troca"><div><b>Seu iPhone '+c.modelo+' foi avaliado em '+BRL(c.valor)+'</b><span>Use esse valor como entrada em qualquer aparelho abaixo.</span></div><a class="btn line" href="'+ROOT+'avaliar/">Refazer avaliação</a></aside>';
  return'<aside class="troca"><div><b>Tem um iPhone para dar de entrada?</b><span>Descubra quanto ele vale em poucos minutos.</span></div><a class="btn blue" href="'+ROOT+'avaliar/">Avaliar meu iPhone</a></aside>'}

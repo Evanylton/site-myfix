@@ -12,7 +12,6 @@ function avaliar(a,C=CONFIG){
  v-=(C.cor[a.modelo]||{})[a.cor]||0;
  v+=(a.caixa==="sim"?C.caixa.sim:(C.caixaNao[a.modelo]??C.caixa.nao))+C.cabo[a.cabo];
  if(v<=0)return{s:"presencial"};
- const bonusMyFix=a.comprouMyFix==="sim"?150:0;
- return{s:"ok",valor:v+bonusMyFix,bat,bonusMyFix};
+ return{s:"ok",valor:v,bat};
 }
 // @core-end
