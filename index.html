@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>My Fix · iPhones em Assú/RN</title>
+<meta name="description" content="Encontre seu próximo iPhone na My Fix ou descubra quanto vale o seu para usar como entrada. Loja especializada em iPhones em Assú/RN.">
+<meta name="claude:search" content="Site oficial da My Fix, loja especializada em iPhones em Assú/RN. Página inicial com dois caminhos: ver o catálogo de iPhones seminovos e lacrados ou avaliar o próprio iPhone para usar como entrada. Visual limpo e minimalista, fundo claro e destaque azul.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#F5F5F7"><meta name="color-scheme" content="light only">
+<meta property="og:title" content="My Fix · iPhones em Assú/RN"><meta property="og:description" content="Encontre seu próximo iPhone ou descubra quanto vale o seu."><meta property="og:type" content="website"><meta property="og:image" content="assets/img/logo.jpg">
+<link rel="icon" href="assets/img/logo.jpg">
+<link rel="stylesheet" href="assets/css/base.css"><link rel="stylesheet" href="assets/css/home.css">
+</head><body>
+<header id="site-header"></header>
+<main class="wrap">
+ <section class="hero"><h1>Seu próximo iPhone começa aqui.</h1><p>Veja os aparelhos disponíveis na My Fix ou descubra quanto vale o seu para usar como entrada.</p></section>
+ <section class="jor" aria-label="O que você quer fazer">
+  <a class="jc" href="catalogo/"><div class="vis" id="vis-cat"></div><div class="tx"><h2>Encontrar um iPhone</h2><p>Seminovos e lacrados, com garantia e parcelamento no cartão.</p><span class="btn dark">Ver aparelhos</span></div></a>
+  <a class="jc av" href="avaliar/"><div class="vis"><svg viewBox="0 0 50 96" fill="none" stroke="#0a74da" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="2" width="44" height="92" rx="9"/><path d="M20 8h10"/><circle cx="25" cy="48" r="13"/><path d="M19 48l4.5 4.5L31 44"/></svg></div><div class="tx"><h2>Avaliar o meu iPhone</h2><p>Responda algumas perguntas e veja na hora quanto a My Fix paga pelo seu aparelho.</p><span class="btn blue">Começar avaliação</span></div></a>
+ </section>
+ <section class="dest" id="dest" aria-label="Diferenciais"></section>
+ <section class="sec" id="sec-disp" hidden><div class="sec-h"><h2>Disponíveis agora</h2><a class="mais" href="catalogo/">Ver todos</a></div><div class="fg" id="fg"></div></section>
+ <section class="sec how"><div class="sec-h"><h2>Do seu iPhone para o próximo</h2></div>
+  <ol><li><i>1</i><div><b>Avalie o seu iPhone</b><span>Em poucos toques você sabe quanto ele vale.</span></div></li><li><i>2</i><div><b>Escolha o próximo</b><span>Veja os aparelhos e simule o parcelamento.</span></div></li><li><i>3</i><div><b>Fale com a My Fix</b><span>Use o valor como entrada e feche pelo WhatsApp.</span></div></li></ol></section>
+</main>
+<footer id="site-footer"></footer>
+<script>var ROOT="./",PAGE="home"</script>
+<script src="data/loja.js"></script><script src="data/estoque.js"></script><script src="assets/js/icons.js"></script><script src="assets/js/shell.js"></script>
+<script>
+(function(){
+ var $=function(i){return document.getElementById(i)},BRL=function(v){return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})};
+ $("dest").innerHTML=DESTAQUES.map(function(d){return'<div class="it"><span class="ic">'+IC[d.icone]+'</span><div><b>'+d.titulo+'</b><span>'+d.texto+'</span></div></div>'}).join("");
+ var l=APARELHOS.filter(function(a){return a.ativo!==false&&a.foto});
+ function linha(m){var r=/iphone\s+(\d+)/i.exec(m);return r?+r[1]:0}
+ l.sort(function(a,b){return linha(b.modelo)-linha(a.modelo)||b.preco-a.preco});
+ if(l.length){$("vis-cat").innerHTML='<img src="'+l[0].foto+'" alt="'+l[0].modelo+'">';
+  $("sec-disp").hidden=false;
+  $("fg").innerHTML=l.slice(0,3).map(function(a){return'<a class="fc" href="catalogo/#'+a.id+'"><div class="im"><img src="'+a.foto+'" alt="" loading="lazy"></div><div class="tx"><b>'+a.modelo+' '+a.arm+'GB</b><span>'+(a.condicao||"Seminovo")+' · Bateria '+a.saude+'%</span><em>'+BRL(a.preco)+'</em></div></a>'}).join("")}
+ else $("vis-cat").innerHTML=IC.phone;
+})();
+</script>
+</body></html>
