@@ -12,8 +12,8 @@
 <main class="wrap">
  <section class="hero"><h1>Seu próximo iPhone começa aqui.</h1><p>Veja os aparelhos disponíveis na My Fix ou descubra quanto vale o seu para usar como entrada.</p></section>
  <section class="jor" aria-label="O que você quer fazer">
-  <a class="jc" href="catalogo/"><div class="vis" id="vis-cat"></div><div class="tx"><h2>Encontrar um iPhone</h2><p>Seminovos e lacrados, com garantia e parcelamento no cartão.</p><span class="btn dark">Ver aparelhos</span></div></a>
-  <a class="jc av" href="avaliar/"><div class="vis"><img src="assets/img/17-pro-max-inicial.webp" alt="iPhone 17 Pro Max"></div><div class="tx"><h2>Avaliar o meu iPhone</h2><p>Responda algumas perguntas e veja na hora quanto a My Fix paga pelo seu aparelho.</p><span class="btn blue">Começar avaliação</span></div></a>
+  <a class="jc" href="catalogo/"><div class="vis" id="vis-cat"><img src="assets/img/18-pro-max-card-catalogo.jpg" alt="iPhone 18 Pro Max"></div><div class="tx"><h2>Encontrar um iPhone</h2><p>Seminovos e lacrados, com garantia e parcelamento no cartão.</p><span class="btn dark">Ver aparelhos</span></div></a>
+  <a class="jc av" href="avaliar/"><div class="vis"><img src="assets/img/17-pro-max-card-simulador.jpg" alt="iPhone 17 Pro Max"></div><div class="tx"><h2>Avaliar o meu iPhone</h2><p>Responda algumas perguntas e veja na hora quanto a My Fix paga pelo seu aparelho.</p><span class="btn blue">Começar avaliação</span></div></a>
  </section>
  <section class="dest" id="dest" aria-label="Diferenciais"></section>
  <section class="sec" id="sec-disp" hidden><div class="sec-h"><h2>Disponíveis agora</h2><a class="mais" href="catalogo/">Ver todos</a></div><div class="fg" id="fg"></div></section>
@@ -30,10 +30,9 @@
  var l=APARELHOS.filter(function(a){return a.ativo!==false&&a.foto});
  function linha(m){var r=/iphone\s+(\d+)/i.exec(m);return r?+r[1]:0}
  l.sort(function(a,b){return linha(b.modelo)-linha(a.modelo)||b.preco-a.preco});
- if(l.length){$("vis-cat").innerHTML='<img src="'+l[0].foto+'" alt="'+l[0].modelo+'">';
+ if(l.length){
   $("sec-disp").hidden=false;
   $("fg").innerHTML=l.slice(0,3).map(function(a){return'<a class="fc" href="catalogo/#'+a.id+'"><div class="im"><img src="'+a.foto+'" alt="" loading="lazy"></div><div class="tx"><b>'+a.modelo+' '+a.arm+'GB</b><span>'+(a.condicao||"Seminovo")+' · Bateria '+a.saude+'%</span><em>'+BRL(a.preco)+'</em></div></a>'}).join("")}
- else $("vis-cat").innerHTML=IC.phone;
 })();
 </script>
 </body></html>
