@@ -37,10 +37,10 @@ function pick(k,v){const a=S.a;S.open=null;
  if(s===4&&a.tela&&a.traseira&&a.laterais)return go(5);
  if(s===5&&a.caixa&&a.cabo)return go(6);
  draw()}
-function preview(an){const a=S.a,s=S.step;if(!a.modelo||s>5||s===0)return"";
+function preview(an){const a=S.a,s=S.step;if(!a.modelo||s>5)return"";
  const r=[];if(s>1)r.push(["Cor",a.cor]);if(s>2)r.push(["Bateria",faixa(a.saude)+" · "+ORIG[a.orig]]);if(s>3)r.push(["Funcionamento","Perfeito, sem reparos"]);if(s>4){const m=marcas(a);r.push(["Conservação",m.length?"Marcas fortes: "+lista(m):"Bom estado"])}
- const pic=imgOf(a.modelo,a.cor)?`<img class="ph" src="${imgOf(a.modelo,a.cor)}" alt="">`:phone(a.cor||(CORES[a.modelo]||[])[0],/Pro|Air/.test(a.modelo));
- return `<div class="pv${an}"><div class="pt1">${nome(a.modelo).toUpperCase()}<em>${a.arm} GB</em></div>${pic}${r.length?`<div class="pg">${r.map(x=>`<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join("")}</div>`:""}</div>`}
+ const pic=imgOf(a.modelo,a.cor)?`<img class="ph" src="${imgOf(a.modelo,a.cor)}" alt="Foto ilustrativa do ${nome(a.modelo)}"><span class="pic-note">Imagem ilustrativa do modelo</span>`:phone(a.cor||(CORES[a.modelo]||[])[0],/Pro|Air/.test(a.modelo));
+ return `<div class="pv${an}"><div class="pt1">${nome(a.modelo).toUpperCase()}${a.arm?`<em>${a.arm} GB</em>`:""}</div>${pic}${r.length?`<div class="pg">${r.map(x=>`<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join("")}</div>`:""}</div>`}
 const ico={tela:'<svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 5h4"/></svg>',traseira:'<svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="10.5" cy="7" r="1.6"/><circle cx="10.5" cy="12" r="1.6"/><circle cx="13.5" cy="9.5" r="1.1"/></svg>',laterais:'<svg viewBox="0 0 24 24"><rect x="9.5" y="2.5" width="5" height="19" rx="2"/><path d="M12 7v2"/></svg>'};
 const OKL="Excelente ou com pequenas marcas de uso";
 const part=(n,t,k,items)=>`<section class="pc"><div class="pch"><span class="n">${ico[k]}</span><div><small>Parte ${n} de 3</small><b>${t}</b></div></div><div class="l">${items.map(e=>opt(k,e[0],e[1])).join("")}</div></section>`;
@@ -76,7 +76,9 @@ async function makeImg(){
   rr(X+s,y+s,48*s,94*s,10*s,H[a.cor]||"#d2d2d7","rgba(142,142,147,.6)");
   rr(X+11*s,y+9*s,28*s,(pro?26:24)*s,7*s,"rgba(0,0,0,.14)");
   x.fillStyle="rgba(29,29,31,.75)";for(const [cx,cy] of pro?[[19,15],[31,15],[25,26]]:[[19,15],[31,24]]){x.beginPath();x.arc(X+cx*s,y+cy*s,4.5*s,0,7);x.fill()}}
- y+=ph+36;
+ y+=ph+12;
+ if(img)T("Imagem ilustrativa do modelo",24,400,"#6e6e73","center",36);
+ y+=24;
  T("Oba!! Seu iPhone foi avaliado em:",36,500,"#6e6e73","center",52);y+=4;
  T(brl(r.valor),124,800,"#1d1d1f","center",140);y+=6;
  T("Seu próximo iPhone já ficou mais barato!",28,400,"#6e6e73","center",42);
@@ -111,7 +113,7 @@ function resultado(an){
  if(r.s==="erro")return `<div class="res${an}"><h1>Avaliação indisponível</h1><p class="sub">${r.msg}</p></div>`;
  if(r.s==="presencial")return `<div class="res${an}"><h1>Seu iPhone precisa de uma avaliação presencial.</h1><p class="sub">Identificamos uma condição que pode exigir substituição de peças ou reparos. Como os custos desses componentes podem variar, precisamos avaliar seu aparelho pessoalmente para oferecer uma proposta justa.</p><a class="cta wa" target="_blank" rel="noopener" href="${wa("Olá, My Fix! Quero uma avaliação presencial do meu "+nome(a.modelo||"iPhone")+(a.arm?" "+a.arm+" GB":"")+(a.cor?" "+a.cor:"")+".")}">Conversar com a My Fix pelo WhatsApp</a><a class="cta alt" href="${ROOT}catalogo/">Ver iPhones disponíveis</a><button class="rs" onclick="reset()">Refazer avaliação</button></div>`;
  const f=fatores(a,r);
- const pic=imgOf(a.modelo,a.cor)?`<img class="ph" src="${imgOf(a.modelo,a.cor)}" alt="">`:phone(a.cor,/Pro|Air/.test(a.modelo));
+ const pic=imgOf(a.modelo,a.cor)?`<img class="ph" src="${imgOf(a.modelo,a.cor)}" alt="Foto ilustrativa do ${nome(a.modelo)}"><span class="pic-note">Imagem ilustrativa do modelo</span>`:phone(a.cor,/Pro|Air/.test(a.modelo));
  return `<div class="res${an}">${pic}<div class="sub" style="margin:0">Oba!! Seu iPhone foi avaliado em:</div><div class="val">${brl(r.valor)}</div><p class="sub" style="margin:0;font-size:14px">Seu próximo iPhone já ficou mais barato!<br>Você pode usar esse valor como entrada no seu upgrade.</p><p class="nt" style="margin:8px 0 0">Avaliação realizada em ${quando(S.when)}</p><div class="sm">${resumo().map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join("")}</div><div class="fl"><b>Fatores considerados</b>${f.map(x=>`<div>${x}</div>`).join("")}</div><button class="cta" onclick="shareImg()">Quero fazer meu upgrade!</button><a class="cta alt" href="${ROOT}catalogo/">Ver iPhones disponíveis</a><p class="nt" id="sm" style="margin-top:10px"></p><p class="nt">Valor estimado com base nas informações fornecidas. Esta avaliação pode ter reajuste e está sujeita à conferência das condições físicas e funcionais do aparelho pela My Fix.</p><button class="rs" onclick="reset()">Avaliar outro aparelho</button></div>`}
 function draw(){const an=S.anim?" anim":"";S.anim=false;
  $("app").innerHTML=(S.step?`<button class="bk" onclick="go(S.step===6?S.from:S.step-1)">‹ Voltar</button>`:"")+(S.step===6?resultado(an):preview(an)+`<div class="${an.trim()}">${STEPS[S.step]()}</div>`);

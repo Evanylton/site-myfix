@@ -33,3 +33,8 @@ h2{font-size:13px;margin:22px 0 10px;color:var(--tx2);font-weight:600;text-trans
 .cta.alt{background:transparent;color:var(--brand);box-shadow:inset 0 0 0 1.5px var(--ln);margin-top:10px}
 .trust a{color:var(--brand);font-weight:600;text-decoration:none}
 @media(min-width:900px){.w{padding-top:34px}}
+
+/* Fotos dos modelos na avaliação */
+.pv img.ph,.res img.ph{height:120px;width:auto;max-width:100%;object-fit:contain;border-radius:8px}
+.res img.ph{height:144px}
+.pic-note{display:block;font-size:11px;color:var(--tx2);margin:0 0 10px;text-align:center}
