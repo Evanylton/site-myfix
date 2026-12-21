@@ -17,5 +17,5 @@
   F.innerHTML='<div class="site-foot"><div><div class="fb"><img src="'+R+'assets/img/logo.jpg" alt="">MYFIX</div><p style="margin:8px 0 0">'+LOJA.sub+'</p></div>'+
   '<div><b>Endereço</b><a href="'+mapa+'" target="_blank" rel="noopener">'+ENDERECO.join("<br>")+'</a></div>'+
   '<div><b>Horário de funcionamento</b>'+HORARIOS.join("<br>")+'</div>'+
-  '<div class="fcta"><a class="btn wa" href="https://wa.me/'+WHATSAPP+'" target="_blank" rel="noopener">'+IC.zap+'WhatsApp</a>'+(INSTAGRAM?'<a class="btn line" href="https://instagram.com/'+INSTAGRAM+'" target="_blank" rel="noopener">@'+INSTAGRAM+'</a>':'')+'</div></div>'}
+  '<div class="fcta"><a class="btn wa" href="https://wa.me/'+WHATSAPP+'" target="_blank" rel="noopener">'+IC.zap+'WhatsApp</a>'+(INSTAGRAM?'<a class="btn '+(P==="home"?"instagram":"line")+'" href="https://instagram.com/'+INSTAGRAM+'" target="_blank" rel="noopener">'+(P==="home"?'<img src="'+R+'assets/img/instagram.svg" alt="" aria-hidden="true">':'')+'@'+INSTAGRAM+'</a>':'')+'</div></div>'}
 })();
