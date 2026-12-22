@@ -3,7 +3,7 @@
 const currency=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
 const brl=n=>currency.format(n);
 const NEW=()=>({modelo:null,arm:null,cor:null,saude:"",orig:null,func:null,defeitos:[],fezReparo:null,pecas:[],tela:null,traseira:null,laterais:null,caixa:null,cabo:null});
-const S={step:0,from:0,anim:true,dir:1,completed:new Set(),expanded:false,blob:null,geracao:0,a:NEW()};
+const S={step:0,from:0,anim:true,dir:1,completed:new Set(),expanded:false,batteryHelp:false,blob:null,geracao:0,a:NEW()};
 const DEF=["Face ID","Câmeras","Microfone","Alto-falantes","Botões","Carregamento","Conectividade","Outros problemas"];
 const ORIG={orig:"Original Apple",myfix:"Substituída pela My Fix",outra:"Substituída em outra assistência"};
 const faixa=h=>h>=95?"100% a 95%":h>=84?"94% a 84%":"83% ou menos";
@@ -16,13 +16,13 @@ const temPreco=(m,g)=>Number.isFinite((BASE[m]||{})[g])&&Number.isFinite(BAT[m])
 const temAvaliacao=m=>(CAPACIDADES[m]||[]).some(g=>temPreco(m,g));
 function phone(c,pro){const f=H[c]||"#d2d2d7",l=pro?'<circle cx="19" cy="17" r="4.5"/><circle cx="31" cy="17" r="4.5"/><circle cx="25" cy="28" r="4.5"/>':'<circle cx="19" cy="17" r="4.5"/><circle cx="31" cy="26" r="4.5"/>';
  return `<svg class="ph" viewBox="0 0 50 96"><rect x="1" y="1" width="48" height="94" rx="10" fill="${f}" stroke="#8e8e93" stroke-opacity=".5"/><rect x="11" y="9" width="28" height="${pro?26:24}" rx="7" fill="#000" fill-opacity=".14"/><g fill="#1d1d1f" fill-opacity=".75" transform="translate(0,-2)">${l}</g></svg>`}
-const bat=(p,c)=>`<svg class="bt" viewBox="0 0 46 24"><rect x="1" y="1" width="39" height="22" rx="6" fill="none" stroke="#8e8e93" stroke-width="2"/><rect x="42" y="8" width="3" height="8" rx="1.5" fill="#8e8e93"/><rect x="4.5" y="4.5" width="${32*p}" height="15" rx="3.5" fill="${c}"/></svg>`;
 function opt(k,v,label,sub,ico){const on=Array.isArray(S.a[k])?S.a[k].includes(v):String(S.a[k])===String(v);return `<button type="button" class="o${on?" on":""}" data-choice="${k}:${v}" aria-pressed="${on}" onclick="pick('${k}','${v}')">${ico||""}<span class="ot"><b>${label}</b>${sub?`<small>${sub}</small>`:""}</span></button>`}
 const chev='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 const RESULT=4;
-const TITLES=["Seu iPhone","Bateria e funcionamento","Conservação","Acessórios"];
+const TITLES=["Seu iPhone","Condição técnica","Conservação","Acessórios"];
 const modelDone=a=>!!(a.modelo&&a.arm&&temPreco(a.modelo,a.arm));
-const batteryDone=a=>!!(a.orig&&a.saude);
+const batteryValid=v=>/^[0-9]{1,3}$/.test(String(v))&&Number(v)<=100;
+const batteryDone=a=>!!a.orig&&batteryValid(a.saude);
 const funcDone=a=>a.func==="sim"||(a.func==="nao"&&a.defeitos.length>0);
 const repairDone=a=>a.fezReparo==="nao"||(a.fezReparo==="sim"&&a.pecas.length>0);
 const manualTech=a=>a.func==="nao"||a.fezReparo==="sim";
@@ -32,7 +32,7 @@ const reduced=()=>typeof matchMedia==="function"&&matchMedia("(prefers-reduced-m
 const isManualStep=(n,a=S.a)=>(n===1&&manualTech(a))||(n===2&&manualLooks(a));
 const validCompleted=n=>S.completed.has(n)&&DONE[n](S.a)&&Array.from({length:n},(_,i)=>i).every(i=>S.completed.has(i)&&DONE[i](S.a)&&!isManualStep(i));
 function stepper(){
- const labels=["Aparelho","Bateria","Conservação","Acessórios"];
+ const labels=["Aparelho","Condição técnica","Conservação","Acessórios"];
  return '<ol class="steps" aria-label="Etapas da avaliação">'+labels.map((label,i)=>{
   const current=i===S.step,done=!current&&validCompleted(i),clickable=done;
   return `<li class="step-node ${current?"current":done?"done":"pending"}"><button type="button" ${clickable?`onclick="reviewStep(${i})"`:"disabled"} ${current?'aria-current="step"':""} aria-label="Etapa ${i+1}: ${label}${done?", concluída":current?", atual":", pendente"}"><span class="step-circle">${done?"✓":i+1}</span><span class="step-label">${label}</span></button></li>`
@@ -50,7 +50,7 @@ function go(n,review=false){
 function cfm(){const a=S.a,s=S.step;if(!DONE[s]?.(a))return;
  S.completed.add(s);
  if(isManualStep(s,a))return go(RESULT);go(s+1)}
-function reset(){S.a=NEW();S.completed.clear();S.expanded=false;go(0)}
+function reset(){S.a=NEW();S.completed.clear();S.expanded=false;S.batteryHelp=false;go(0)}
 function voltar(){if(S.step>0)go(S.step===RESULT?S.from:S.step-1)}
 function pick(k,v){const a=S.a;
  if(k==="modelo"&&!temAvaliacao(v)||k==="arm"&&!temPreco(a.modelo,v)||k==="cor"&&!(CORES[a.modelo]||[]).includes(v))return;
@@ -71,7 +71,7 @@ function navigation(){const ready=!!DONE[S.step]?.(S.a),manual=isManualStep(S.st
 function summaryRows(a){const r=[];
  if(a.arm)r.push(["Armazenamento",armFmt(a.arm)]);
  if(a.cor)r.push(["Cor",a.cor]);
- if(a.saude)r.push(["Saúde da bateria",faixa(a.saude)]);
+ if(batteryValid(a.saude))r.push(["Saúde da bateria",faixa(a.saude)]);
  if(a.orig)r.push(["Procedência da bateria",ORIG[a.orig]]);
  if(a.func)r.push(["Funcionamento",a.func==="sim"?"Perfeito":a.defeitos.length?lista(a.defeitos):"Com problemas"]);
  if(a.fezReparo)r.push(["Histórico de reparos",a.fezReparo==="nao"?"Sem reparos":a.pecas.length?lista(a.pecas):"Com reparos"]);
@@ -103,18 +103,40 @@ const part=(n,t,k,items)=>`<section class="question conservation" data-group="${
 const group=(key,label,valid,body)=>`<section class="question" data-group="${key}"><div class="question-title">${label}${questionCheck(valid)}</div>${body}</section>`;
 const cores=()=>`<div class="cols">${(CORES[S.a.modelo]||[]).map(c=>`<button class="cc${S.a.cor===c?" on":""}" data-choice="cor:${c}" aria-pressed="${S.a.cor===c}" onclick="pick('cor','${c}')"><span class="dot" style="background:${H[c]}"></span><small>${c}</small></button>`).join("")}</div>`;
 const how=`<div class="how"><h2>Como funciona</h2><ol><li><i>1</i><div><b>Conte sobre o seu iPhone</b><span>Modelo, bateria e estado, em poucos toques.</span></div></li><li><i>2</i><div><b>Saiba na hora</b><span>Cálculo automático, sem precisar falar com vendedor.</span></div></li><li><i>3</i><div><b>Faça o seu upgrade</b><span>Chame a My Fix no WhatsApp e use o valor na compra de outro iPhone.</span></div></li></ol></div><p class="trust">Ainda não escolheu o próximo? <a href="${ROOT}catalogo/">Veja os iPhones disponíveis</a></p>`;
-const tip=`<p class="tip">Como checar a saúde da bateria: <span class="ajt"><svg viewBox="0 0 24 24"><rect width="24" height="24" rx="5.5" fill="#8e8e93"/><circle cx="12" cy="12" r="6.3" fill="none" stroke="#e5e5ea" stroke-width="3" stroke-dasharray="2.47 2.47"/><circle cx="12" cy="12" r="5.2" fill="#e5e5ea"/><circle cx="12" cy="12" r="2.3" fill="#8e8e93"/></svg>Ajustes</span> › Bateria › Saúde da Bateria</p>`;
+const escapeAttr=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const batteryError=v=>v!==""&&!batteryValid(v);
+function batteryField(){
+ const raw=S.a.saude,invalid=batteryError(raw);
+ return `<p class="battery-description">Informe a capacidade máxima da bateria do seu iPhone.</p>
+ <div class="battery-input-wrap${invalid?" invalid":""}"><input id="battery-capacity" aria-label="Capacidade máxima da bateria" aria-describedby="battery-error" aria-invalid="${invalid}" type="text" inputmode="numeric" pattern="[0-9]{1,3}" autocomplete="off" placeholder="Ex.: 87" value="${escapeAttr(raw)}" oninput="updateBattery(this.value)"><span aria-hidden="true">%</span></div>
+ <p id="battery-error" class="battery-error" role="status" ${invalid?"":"hidden"}>Informe um número inteiro entre 0 e 100.</p>
+ <details class="battery-help" ${S.batteryHelp?"open":""} ontoggle="S.batteryHelp=this.open"><summary>Como consultar a capacidade máxima?</summary><p>Acesse Ajustes → Bateria → Saúde da Bateria e consulte a capacidade máxima.</p></details>`;
+}
+function updateBattery(value){
+ if(S.step!==1)return;
+ const raw=String(value);
+ if(raw!==S.a.saude){S.a.saude=raw;S.completed.delete(1)}
+ const valid=batteryValid(raw),invalid=batteryError(raw),input=$("battery-capacity");
+ if(input){input.setAttribute("aria-invalid",String(invalid));input.parentElement.classList.toggle("invalid",invalid)}
+ const error=$("battery-error");if(error)error.hidden=!invalid;
+ const title=$("app").querySelector('[data-group="saude"] .question-title');
+ if(title){const check=title.querySelector(".qcheck");if(valid&&!check)title.insertAdjacentHTML("beforeend",questionCheck(true).replace('class="qcheck"','class="qcheck check-in"'));else if(!valid&&check)check.remove()}
+ const next=$("app").querySelector(".nav-next");if(next)next.disabled=!DONE[1](S.a);
+ $("wizard-steps").innerHTML=stepper();
+ // Atualiza apenas os dados do resumo, sem recriar o input nem fechar o teclado.
+ const dl=$("app").querySelector("#summary-details dl");if(dl)dl.innerHTML=summaryRows(S.a).map(([k,v])=>`<div data-summary="${k}"><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+}
 const STEPS=[
 ()=>{const a=S.a;return `<h1>Por quanto recebemos o seu iPhone?</h1><p class="sub">Descubra quanto vale seu aparelho e use-o como entrada no próximo iPhone.</p>
 <div class="question-surface">${group("modelo","Modelo",!!a.modelo,modelButton())}
 ${a.modelo?group("armazenamento","Armazenamento",modelDone(a),`<div class="storage-grid">${(CAPACIDADES[a.modelo]||[]).map(g=>temPreco(a.modelo,g)?opt("arm",g,armFmt(g)):`<button class="o storage-off" disabled><span class="ot"><b>${armFmt(g)}</b><small>Indisponível</small></span></button>`).join("")}</div>`):""}
 ${a.modelo?group("cor","Cor do aparelho",!!a.cor,cores()):""}</div>${!a.modelo?how:""}`},
 ()=>{const a=S.a,lst=k=>`<div class="multi-options">${DEF.map(d=>opt(k,d,d)).join("")}</div>`;
- return `<h1>Bateria e funcionamento</h1><p class="sub">Conte como está o funcionamento do seu iPhone.</p><div class="question-surface technical">
- ${group("saude","Qual a saúde da bateria?",!!a.saude,`${tip}<div class="battery-options">${opt("saude",100,"100% a 95%","",bat(1,"#2fb457"))}${opt("saude",90,"94% a 84%","",bat(.72,"#f2a900"))}${opt("saude",80,"83% ou menos","",bat(.3,"#e5484d"))}</div>`)}
- ${group("orig","A bateria já foi substituída?",!!a.orig,`<div class="choice-list three">${opt("orig","orig","Não, é original Apple")}${opt("orig","myfix","Sim, pela My Fix")}${opt("orig","outra","Sim, em outra assistência")}</div>`)}
- ${group("func","Seu iPhone funciona perfeitamente?",funcDone(a),`<div class="choice-list">${opt("func","sim","Sim, funciona perfeitamente")}${opt("func","nao","Não, apresenta algum problema")}</div>${a.func==="nao"?`<h2 data-group="defeitos">Quais problemas?</h2>${lst("defeitos")}`:""}`)}
- ${group("reparos","Já fez reparo no seu aparelho?",repairDone(a),`<div class="segments">${opt("fezReparo","nao","Não")}${opt("fezReparo","sim","Sim")}</div>${a.fezReparo==="sim"?`<h2 data-group="pecas">Qual peça foi substituída?</h2>${lst("pecas")}<p class="nt">A bateria não entra aqui: ela é perguntada em outra etapa.</p>`:""}`)}</div>`},
+ return `<h1>Condição técnica.</h1><p class="sub">Vamos conhecer melhor o seu iPhone.</p><div class="question-surface technical">
+ ${group("saude","Capacidade máxima da bateria",batteryValid(a.saude),batteryField())}
+ ${group("orig","Originalidade da bateria",!!a.orig,`<div class="choice-list three">${opt("orig","orig","Original Apple")}${opt("orig","myfix","Substituída pela My Fix")}${opt("orig","outra","Substituída em outra assistência")}</div>`)}
+ ${group("func","Condição de funcionamento",funcDone(a),`<div class="choice-list">${opt("func","sim","Todas as funções operam normalmente.")}${opt("func","nao","Apresenta alguma falha de funcionamento.")}</div>${a.func==="nao"?`<h2 data-group="defeitos">Quais problemas?</h2>${lst("defeitos")}`:""}`)}
+ ${group("reparos","Histórico de manutenção",repairDone(a),`<div class="segments">${opt("fezReparo","nao","Nunca reparado")}${opt("fezReparo","sim","Já passou por reparo")}</div>${a.fezReparo==="sim"?`<h2 data-group="pecas">Qual peça foi substituída?</h2>${lst("pecas")}<p class="nt">A bateria não entra aqui: ela é perguntada em outra etapa.</p>`:""}`)}</div>`},
 ()=>`<h1>Como está a aparência?</h1><p class="sub">Avalie cada parte separadamente.</p><div class="question-surface">${part(1,"Tela","tela",[["ok",OKL],["fortes","Marcas fortes e muito aparentes"],["reparo","Trincada, quebrada ou com manchas"]])}${part(2,"Traseira e área da câmera","traseira",[["ok",OKL],["fortes","Marcas fortes e muito aparentes"],["reparo","Trincada ou quebrada"]])}${part(3,"Laterais","laterais",[["ok",OKL],["fortes","Marcas fortes ou pequenos amassados estéticos"],["reparo","Dano estrutural ou que exige reparo"]])}</div>`,
 ()=>`<h1>Você tem os acessórios originais?</h1><div class="question-surface">${group("caixa","Caixa original",!!S.a.caixa,`<div class="segments">${opt("caixa","sim","Sim")}${opt("caixa","nao","Não")}</div>`)}${group("cabo","Cabo original",!!S.a.cabo,`<div class="segments">${opt("cabo","sim","Sim")}${opt("cabo","nao","Não")}</div>`)}</div>`];
 const quando=d=>{d=d||new Date();const z=n=>String(n).padStart(2,"0");return z(d.getDate())+"/"+z(d.getMonth()+1)+"/"+d.getFullYear()+" às "+z(d.getHours())+":"+z(d.getMinutes())};
@@ -221,4 +243,9 @@ modelDialog.addEventListener("click",e=>{if(e.target===modelDialog){const r=mode
 modelDialog.addEventListener("close",()=>{modelDialog.classList.remove("closing");document.body.classList.remove("model-open");$("model-picker")?.focus({preventScroll:true})});
 const summaryMedia=matchMedia("(min-width: 900px)");const updateSummaryMedia=()=>{const d=$("summary-details");if(d)d.toggleAttribute("inert",!S.expanded&&!summaryMedia.matches)};
 if(summaryMedia.addEventListener)summaryMedia.addEventListener("change",updateSummaryMedia);else summaryMedia.addListener(updateSummaryMedia);
+function institutionalFooter(){
+ const footer=$("simulator-footer");if(!footer)return;
+ footer.innerHTML=`<div class="institutional-top"><span>© <strong>MyFix</strong> ${new Date().getFullYear()}</span>${INSTAGRAM?`<a href="https://instagram.com/${INSTAGRAM}" target="_blank" rel="noopener noreferrer">@${INSTAGRAM}</a>`:""}</div><p>${ENDERECO.join(" · ")}</p><p>CNPJ: 43.273.842/0001-20</p>`;
+}
+institutionalFooter();
 draw();
