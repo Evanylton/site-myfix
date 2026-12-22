@@ -43,3 +43,15 @@ O projeto já está separado para a mudança futura: motor (`avaliacao-motor.js`
 - Não incluir iPhone 13 mini, iPhone 16e, iPhone 17e nem iPhone Air (17 Air) em futuras planilhas ou no simulador: não são aceitos como entrada.
 - Calcular o valor-base (venda à vista menos margem menos reserva) antes de publicar. Não publicar as planilhas privadas.
 - Capacidades sem valores completos devem ficar indisponíveis. O iPhone 18 Pro Max e o iPhone 18 Pro ainda estão indisponíveis.
+
+## Manutenção do catálogo boutique
+
+Em `data/estoque.js`, edite os objetos de `APARELHOS` e `CAPAS`:
+- `preco`: valor à vista em reais, sem símbolo ou separador de milhares. Não mude as taxas em `data/loja.js` ao alterar o preço.
+- `ativo:false`: retira a unidade da vitrine; `ativo:true`: disponibiliza. Use identificadores `id` únicos e estáveis para novas unidades.
+- `foto`: caminho da foto principal 5:4 dentro de `assets/img/estoque/`. `fotoFull` pode apontar para a versão de ampliação da mesma foto. Não conta como segunda foto.
+- `fotos`: lista opcional de fotos adicionais reais, como `[{foto:"assets/img/estoque/verso.jpg",fotoFull:"assets/img/estoque/verso-full.jpg",alt:"Traseira"}]` (caminhos exemplificativos, não arquivos cadastrados).
+- `modelo`, `arm` (GB), `cor`, `condicao`, `saude`, `bateriaSubstituida` e `telaOriginal`: informe somente dados reais. `conservacao`, `garantia`, `acessorios` e `observacoes` são opcionais. A garantia segue a política já existente quando não houver especificação individual.
+- `adicionadoEm`: data real no formato AAAA-MM-DD; unidades sem data aparecem depois das datadas na ordenação por inclusão.
+- `CATALOGO_DESTAQUE`: por padrão desativado. Para habilitar, configure `ativo:true` e `id` igual ao identificador de uma unidade disponível com foto. O destaque não é selecionado automaticamente.
+- Depois de atualizar, publique o arquivo de dados e as novas fotos no GitHub. Atualize `ATUALIZADO` em `data/loja.js` conforme a atualização real do estoque (a lógica atual do site não calcula a data pelo relógio).

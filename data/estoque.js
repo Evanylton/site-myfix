@@ -13,3 +13,9 @@ var CAPAS=[
  {nome:"Degradê fosca",preco:69,parcelas:6,compat:["15","16","17","15 Pro Max","16 Pro Max","17 Pro Max","18 Pro Max"],foto:"assets/img/estoque/capa-degrade-fosca.jpg",ativo:true},
  {nome:"Couro Luxo",preco:79,parcelas:6,compat:["15 Pro Max","16 Pro Max","17","17 Pro Max","18 Pro Max"],foto:"assets/img/estoque/capa-couro-luxo.jpg",fotoFull:"assets/img/estoque/capa-couro-luxo-full.jpg",ativo:true}
 ];
+
+// Vitrine editorial opcional: informe o id exato de um APARELHOS ativo e mude ativo para true.
+var CATALOGO_DESTAQUE={ativo:false,id:""};
+// Campos opcionais por unidade: fotos:[{foto:"assets/img/estoque/...",fotoFull:"assets/img/estoque/...",alt:"Traseira"}],
+// conservacao, garantia, acessorios (texto ou lista), observacoes. fotoFull é ampliação da foto, não outra imagem.
+// Também é possível usar caminhos simples em fotos:[ "assets/img/estoque/..." ]. Não preencha dados desconhecidos.
