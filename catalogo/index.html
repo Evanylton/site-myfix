@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Catálogo de iPhones · My Fix</title>
+<meta name="description" content="Conheça a seleção de iPhones seminovos e lacrados da MyFix, em Assú/RN. Fotos reais dos aparelhos, condições de pagamento e atendimento personalizado.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#F5F5F7"><meta name="color-scheme" content="light only">
+<meta property="og:title" content="Catálogo de iPhones · My Fix"><meta property="og:description" content="Conheça os aparelhos disponíveis na MyFix."><meta property="og:type" content="website">
+<link rel="icon" href="../assets/img/logo.jpg">
+<link rel="stylesheet" href="../assets/css/base.css?v=20261222-5"><link rel="stylesheet" href="../assets/css/catalogo.css?v=20261222-5">
+</head><body>
+<header id="site-header"></header>
+<main class="wrap" id="catalog-main">
+ <section id="catalog-view">
+  <header class="cat-head"><p class="eyebrow">Catálogo MyFix</p><h1>Seu próximo iPhone.</h1><p class="lead">Conheça nossa seleção de aparelhos disponíveis em loja.</p></header>
+  <div id="featured" hidden></div>
+  <div class="tabs" id="tabs" aria-label="Seleção de produtos"></div>
+  <div id="filter-bar">
+   <div id="categories" class="chips" aria-label="Condição dos aparelhos"></div>
+   <div class="tools"><button type="button" id="filter-open" class="filter-button" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 17h16M9 7v0M15 17v0"/><circle cx="9" cy="7" r="2.6" fill="#fff"/><circle cx="15" cy="17" r="2.6" fill="#fff"/></svg>Filtrar<span id="filter-count" hidden></span></button>
+   <label class="sort"><span class="sr-only">Ordenar aparelhos</span><select id="sort" aria-label="Ordenar aparelhos"><option value="padrao">Ordem padrão</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select></label></div>
+  </div>
+  <div class="collection-meta"><p class="count" id="cnt" aria-live="polite"></p><p id="upd" class="updated"></p></div>
+  <div class="grid" id="list"></div>
+  <section class="standards" aria-labelledby="standard-title"><h2 id="standard-title">O padrão MyFix.</h2><p class="lead">Cuidado em cada detalhe, do aparelho ao atendimento.</p>
+   <div class="standard-grid"><div><span class="standard-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l8 3v6c0 4-4 8-8 9-4-1-8-5-8-9V6z"/><path d="m8 12 3 3 5-5"/></svg></span><h3>Garantia</h3><p>Segurança na aquisição do seu iPhone.</p></div>
+   <div><span class="standard-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 21V10M19 21V10M3 10l3-6h12l3 6M3 10h18M9 21v-6h6v6M3 21h18"/></svg></span><h3>Loja física</h3><p>Conheça seu próximo iPhone pessoalmente.</p></div>
+   <div><span class="standard-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.6-5A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 12h8"/></svg></span><h3>Atendimento personalizado</h3><p>Converse diretamente com nossa equipe.</p></div></div>
+  </section>
+ </section>
+ <section id="detail-view" hidden aria-labelledby="detail-title"></section>
+</main>
+<footer id="catalog-footer" class="institutional-footer"></footer>
+<dialog id="filter-dialog" aria-labelledby="filter-title"><form id="filter-form">
+ <div class="dialog-heading"><h2 id="filter-title">Filtrar aparelhos</h2><button class="close-button" id="filter-close" type="button" aria-label="Fechar filtros">×</button></div>
+ <div id="filter-fields"></div>
+ <div class="filter-actions"><button type="button" class="secondary" id="filter-reset">Limpar</button><button type="submit" class="primary">Aplicar filtros</button></div>
+</form></dialog>
+<dialog id="photo-dialog" aria-label="Fotografia ampliada"><button type="button" id="photo-close" class="close-button" aria-label="Fechar fotografia">×</button><img id="photo-full" alt=""></dialog>
+<script>var ROOT="../",PAGE="catalogo"</script>
+<script src="../data/loja.js?v=20261222-5"></script><script src="../data/estoque.js?v=20261222-3"></script><script src="../assets/js/shell.js?v=20261222-5"></script><script src="../assets/js/catalogo.js?v=20261222-5"></script>
+</body></html>
