@@ -55,3 +55,12 @@ Em `data/estoque.js`, edite os objetos de `APARELHOS` e `CAPAS`:
 - `adicionadoEm`: data real no formato AAAA-MM-DD; unidades sem data aparecem depois das datadas na ordenação por inclusão.
 - `CATALOGO_DESTAQUE`: por padrão desativado. Para habilitar, configure `ativo:true` e `id` igual ao identificador de uma unidade disponível com foto. O destaque não é selecionado automaticamente.
 - Depois de atualizar, publique o arquivo de dados e as novas fotos no GitHub. Atualize `ATUALIZADO` em `data/loja.js` conforme a atualização real do estoque (a lógica atual do site não calcula a data pelo relógio).
+
+## Manutenção da página inicial
+
+Edite `data/home.js` para alterar títulos, descrições, imagens dos dois acessos, diferenciais e textos de atendimento. Os caminhos e o texto alternativo das imagens estão em `HOME_CONFIG.cards`. Use fotos reais locais, sem alterar as proporções dos arquivos.
+
+- Foto institucional: adicione uma fotografia real da loja a `assets/img/`, preferencialmente 16:9. Defina `HOME_CONFIG.loja.ativa=true`, preencha `imagem` com o caminho relativo do arquivo e ajuste `alt`. Sem configuração ou se a imagem falhar, a seção não aparece.
+- Reputação: em `HOME_CONFIG.google`, coloque o link oficial do perfil de avaliações da MyFix em `url` e defina `ativo:true`. A seção aparece somente com um endereço HTTPS de um domínio reconhecido do Google configurado. Para mostrar apenas o link, mantenha `nota:null`, `quantidade:null` e `verificadoEm:""`. Preencha esses três campos somente com dados verificáveis e a data real da consulta (AAAA-MM-DD); revise periodicamente.
+- WhatsApp, Instagram e endereço permanecem em `data/loja.js`.
+- A página inicial não consulta o estoque ou os resultados da avaliação; os dois links continuam independentes.
