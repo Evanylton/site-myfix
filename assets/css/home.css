@@ -1,32 +1,57 @@
-/* Página inicial */
-.hero{text-align:center;padding:52px 0 30px}
-.hero h1{margin:0 auto;max-width:15ch;font-size:clamp(38px,9vw,68px);letter-spacing:-.035em;line-height:1.04;font-weight:800}
-.hero p{margin:18px auto 0;max-width:34em;color:var(--tx2);font-size:clamp(17px,2.4vw,20px);line-height:1.45}
-.jor{display:grid;gap:16px;grid-template-columns:1fr;margin-top:10px}
-@media(min-width:760px){.jor{grid-template-columns:1fr 1fr;gap:20px}}
-.jc{background:var(--card);border-radius:28px;box-shadow:var(--sombra);overflow:hidden;display:flex;flex-direction:column;color:var(--tx);text-decoration:none}
-.jc .vis{aspect-ratio:16/10;background:var(--gray);position:relative;display:grid;place-items:center;overflow:hidden}
-.jc .vis img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;display:block}
-.jc .tx{padding:24px 24px 26px;display:flex;flex-direction:column;gap:8px;flex:1}
-.jc h2{margin:0;font-size:26px;letter-spacing:-.025em}.jc p{margin:0;color:var(--tx2);font-size:16px;line-height:1.45}
-.jc .btn{margin-top:14px;align-self:flex-start}
-.dest{display:grid;gap:14px;grid-template-columns:1fr;margin:34px 0 0}
-@media(min-width:720px){.dest{grid-template-columns:repeat(3,1fr);gap:20px}}
-.dest .it{display:flex;gap:14px;align-items:flex-start}.dest .ic{flex:none;width:44px;height:44px;border-radius:14px;background:var(--soft);display:grid;place-items:center}.dest .ic svg{width:24px;height:24px;color:var(--brand)}
-.dest b{display:block;font-size:16px}.dest span{color:var(--tx2);font-size:14.5px}
-.sec{margin-top:60px}.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px}
-.sec h2{margin:0;font-size:clamp(24px,4vw,32px);letter-spacing:-.025em}.sec .mais{color:var(--brand);font-weight:600;text-decoration:none;font-size:15px;white-space:nowrap}
-.fg{display:grid;gap:16px;grid-template-columns:1fr}
-@media(min-width:640px){.fg{grid-template-columns:repeat(3,1fr)}}
-.fc{background:var(--card);border-radius:var(--raio);box-shadow:var(--sombra);overflow:hidden;color:var(--tx);text-decoration:none;display:grid}
-.fc .im{aspect-ratio:5/4;background:var(--gray)}.fc img{width:100%;height:100%;object-fit:cover;display:block}
-.fc .tx{padding:16px 18px 18px}.fc b{display:block;font-size:17px;letter-spacing:-.01em}.fc span{display:block;color:var(--tx2);font-size:14px;margin-top:2px}.fc em{display:block;font-style:normal;font-weight:800;font-size:22px;letter-spacing:-.02em;margin-top:8px}
-.how ol{list-style:none;margin:0;padding:0;display:grid;gap:14px;grid-template-columns:1fr}
-@media(min-width:720px){.how ol{grid-template-columns:repeat(3,1fr);gap:20px}}
-.how li{background:var(--card);border-radius:var(--raio);box-shadow:var(--sombra);padding:22px;display:flex;gap:14px;align-items:flex-start}
-.how i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--tx);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px}
-.how b{display:block;font-size:17px}.how span{color:var(--tx2);font-size:14.5px;line-height:1.4}
-
-/* Botão do Instagram (somente na página inicial). */
-.site-foot .btn.instagram{background:#e1e1e4;color:var(--tx);box-shadow:none}
-.site-foot .btn.instagram img{display:block;width:19px;height:19px;flex:none}
+/* Página inicial: mesma identidade do catálogo e da avaliação. Estilos locais. */
+[hidden]{display:none!important}
+#home-main{max-width:1160px;padding:0 16px 10px}
+.home-page .site-bar{max-width:1160px;padding-inline:16px;gap:10px}
+.home-instagram{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:12px;transition:background .18s,transform .16s}
+.home-instagram img{display:block;width:19px;height:19px}
+.home-instagram:active{transform:scale(.985)}
+.hero{padding:24px 0 22px;text-align:left}
+.hero h1{margin:0;font-size:clamp(29px,7.7vw,44px);line-height:1.1;letter-spacing:-.04em;font-weight:720}
+.hero p{margin:7px 0 0;color:var(--tx2);font-size:15px;line-height:1.45}
+.jor{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;gap:12px}
+.jc{display:grid;grid-template-columns:minmax(0,1.53fr) minmax(0,1fr);gap:10px;align-items:center;background:var(--card);border:1px solid #e7e7eb;border-radius:20px;padding:14px;color:var(--tx);text-decoration:none;min-width:0;transition:transform .18s,border-color .18s}
+.jc .tx{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;height:100%}
+.card-label{color:var(--tx2);font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;line-height:1.3;margin:0}
+.jc h2{font-size:clamp(19px,4.8vw,24px);font-weight:680;line-height:1.17;letter-spacing:-.025em;margin:0;overflow-wrap:break-word}
+.card-description{font-size:13px;line-height:1.4;color:var(--tx2);margin:0;overflow-wrap:break-word}
+.card-action{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;line-height:1.35;padding:5px 0 0;margin-top:auto;color:var(--tx)}
+.card-action span{font-size:16px;line-height:1;flex:none;color:var(--tx2);transition:transform .18s}
+.jc .vis{aspect-ratio:5/4;position:relative;background:#f0f0f2;border-radius:13px;overflow:hidden;min-width:0}
+.jc .vis img{width:100%;height:100%;object-fit:contain;display:block;position:absolute;inset:0}
+.jc.no-image{grid-template-columns:1fr}
+.jc:active{transform:scale(.985)}
+.jc:focus-visible{outline-offset:3px}
+.store-section{margin:20px 0 0;aspect-ratio:16/9;background:transparent;border-radius:20px;overflow:hidden}
+.store-section img{width:100%;height:100%;display:block;object-fit:contain}
+.benefits,.reputation{border-top:1px solid #d2d2d7;margin-top:25px;padding-top:19px}
+.benefits h2,.reputation h2,.contact h2{font-size:20px;font-weight:680;letter-spacing:-.025em;line-height:1.2;margin:0}
+.benefit-grid{list-style:none;padding:0;margin:15px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 14px}
+.benefit-grid li{display:flex;align-items:center;gap:9px;min-width:0;font-size:13px;font-weight:500;line-height:1.35}
+.benefit-icon{display:grid;place-items:center;color:var(--tx2);flex:none;width:23px;height:23px}
+.benefit-icon svg{display:block;width:22px;height:22px}
+.reputation{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px 18px}
+#review-summary{font-size:13px;color:var(--tx2);margin:5px 0 0}
+#review-summary strong{color:var(--tx);font-weight:600}
+.review-date{display:block;margin-top:3px;font-size:11px}
+.text-link{display:flex;align-items:center;gap:7px;min-height:44px;color:var(--tx);font-size:13px;font-weight:600;text-decoration:none}
+.text-link span{color:var(--tx2)}
+.contact{margin-top:24px;background:var(--tx);color:#fff;border-radius:20px;padding:17px 16px;display:flex;align-items:center;justify-content:space-between;gap:9px 18px;flex-wrap:wrap}
+.contact p{font-size:13px;line-height:1.4;color:#d2d2d7;margin:5px 0 0}
+.contact-link{display:flex;gap:7px;align-items:center;min-height:44px;color:#fff;font-size:13px;font-weight:600;text-decoration:none;border-radius:10px;transition:opacity .18s,transform .16s}
+.contact-link:active{transform:scale(.985);opacity:.8}
+@media(max-width:719px){.home-page .home-instagram+.site-menu{margin-left:0}.home-instagram{margin-left:auto}.home-page .site-bar{gap:5px}.home-page .site-brand{gap:8px}}
+@media(max-width:359px){#home-main{padding-inline:12px}.home-page .site-bar{padding-inline:12px}.hero h1{font-size:29px}.jc{padding:12px;gap:9px;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}.jc h2{font-size:18px}.card-description,.card-action{font-size:12.5px}.benefit-grid{gap:13px 10px}.benefit-grid li{font-size:12px;gap:7px}}
+@media(min-width:640px){.hero{padding-top:30px}.jc{padding:19px;gap:16px}.card-description{font-size:14px}.card-action{font-size:14px}.benefits h2,.reputation h2,.contact h2{font-size:23px}.benefit-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.benefit-grid li{font-size:14px}}
+@media(min-width:760px){.jor{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.jc{padding:16px;gap:12px;align-items:center}.jc h2{font-size:22px}.jc .vis{width:100%}.contact{padding:20px 24px}.benefits,.reputation{margin-top:30px;padding-top:23px}.store-section{max-width:760px}}
+@media(min-width:900px){#home-main{padding-inline:24px}.home-page .site-bar{padding-inline:24px;gap:14px}.hero{padding:38px 0 26px}.jor{gap:20px}.jc{padding:20px;gap:18px}.jc h2{font-size:clamp(22px,2.55vw,28px)}.card-description{font-size:14px}.card-action{padding-top:9px}.benefit-grid{margin-top:18px}.contact{margin-top:28px}}
+@media(hover:hover) and (pointer:fine){.jc:hover{border-color:#bcbcc1}.jc:hover .card-action span{transform:translateX(3px)}.home-instagram:hover{background:#e8e8eb}.contact-link:hover,.text-link:hover{text-decoration:underline}}
+@media(prefers-reduced-motion:reduce){.jc,.card-action span,.contact-link,.home-instagram{transition:none!important}}
+/* Rodapé institucional, preservado no mesmo padrão dos outros setores. */
+.institutional-footer{max-width:1112px;margin:24px auto 0;padding:16px 16px 24px;color:var(--tx2);font-size:12px;line-height:1.5;border-top:1px solid #d2d2d7}
+.institutional-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin-bottom:7px}
+.institutional-top strong{color:var(--tx);font-weight:600}
+.institutional-top a{color:var(--tx2);text-decoration:none;font-weight:500;padding:5px 0}
+.institutional-top a:hover{text-decoration:underline}
+.institutional-footer p{margin:3px 0;overflow-wrap:break-word}
+@media(max-width:899px){.institutional-footer{margin:18px 16px 0;padding-inline:0}}
+@media(min-width:900px){.institutional-footer{padding:16px 0 24px;width:calc(100% - 48px)}}
