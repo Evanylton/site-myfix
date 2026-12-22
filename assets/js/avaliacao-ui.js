@@ -144,7 +144,8 @@ function fatores(a,r){const m=marcas(a),acc=a.caixa==="sim"&&a.cabo==="sim"?"Cai
  return [a.orig==="outra"?"Bateria substituída em outra assistência":r.bat>0?"Bateria em ótima saúde":r.bat<0?"Bateria com saúde baixa":"Bateria com saúde dentro do esperado",m.length?"Marcas de uso forte ou aparente: "+lista(m):"Aparelho em bom estado de conservação",acc]}
 // gera a imagem (PNG) do resultado, desenhada em canvas, sem bibliotecas externas
 async function makeImg(){
- const a={...S.a},when=S.when,r=avaliar(a),F='-apple-system,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif';
+ const a={...S.a},when=S.when,r=avaliar(a);if(r.s!=="ok")return null;
+ const F='-apple-system,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif';
  const W=1080,M=40,P=56,CW=W-2*M,TW=CW-2*P;
  const c=document.createElement("canvas");c.width=CW;c.height=3200;const x=c.getContext("2d");x.textBaseline="top";
  const rr=(X,Y,w,h,R,fill,st)=>{x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,h,R);else x.rect(X,Y,w,h);if(fill){x.fillStyle=fill;x.fill()}if(st){x.strokeStyle=st;x.lineWidth=3;x.stroke()}};
@@ -180,7 +181,7 @@ async function makeImg(){
  const ch=y+30,o=document.createElement("canvas");o.width=W;o.height=ch+2*M;const g=o.getContext("2d");
  g.fillStyle="#F5F5F7";g.fillRect(0,0,W,o.height);g.fillStyle="#fff";g.beginPath();if(g.roundRect)g.roundRect(M,M,CW,ch,56);else g.rect(M,M,CW,ch);g.fill();g.drawImage(c,0,0,CW,ch,M,M,CW,ch);
  return new Promise(z=>o.toBlob(z,"image/png"))}
-function prep(){S.blob=null;const id=S.geracao,r=avaliar(S.a);if(r.s==="ok"){salvarCtx(r);makeImg().then(b=>{if(id===S.geracao&&S.step===RESULT)S.blob=b}).catch(()=>{})}}
+function prep(){S.blob=null;const id=S.geracao,r=avaliar(S.a);if(r.s==="inelegivel"){try{localStorage.removeItem("myfix_avaliacao_v2")}catch(e){}}if(r.s==="ok"){salvarCtx(r);makeImg().then(b=>{if(id===S.geracao&&S.step===RESULT)S.blob=b}).catch(()=>{})}}
 function salvarCtx(r){try{localStorage.setItem("myfix_avaliacao_v2",JSON.stringify({valor:r.valor,modelo:S.a.modelo,arm:S.a.arm,em:Date.now()}))}catch(e){}}
 async function shareImg(){
  const id=S.geracao,r=avaliar(S.a);if(r.s!=="ok")return;
@@ -196,6 +197,7 @@ function resumo(a=S.a){const m=marcas(a);return [["Modelo",nome(a.modelo)],["Arm
 function resultado(an){
  const r=avaliar(S.a),a=S.a;
  if(r.s==="erro")return `<div class="res${an}"><h1>Avaliação indisponível</h1><p class="sub">${r.msg}</p></div>`;
+ if(r.s==="inelegivel"&&r.motivo==="caixa_obrigatoria")return `<div class="res${an}"><h1>Caixa original obrigatória</h1><p class="sub">Para aparelhos da linha iPhone 18, a apresentação da caixa original é obrigatória para o recebimento na MyFix.</p><a class="cta wa" target="_blank" rel="noopener" href="${wa("Olá, My Fix! Tenho uma dúvida sobre a obrigatoriedade da caixa original para a linha iPhone 18.")}">Esclarecer dúvidas pelo WhatsApp</a><button class="rs" onclick="reset()">Refazer avaliação</button></div>`;
  if(r.s==="presencial")return `<div class="res${an}"><h1>Seu iPhone precisa de uma avaliação presencial.</h1><p class="sub">Identificamos uma condição que pode exigir substituição de peças ou reparos. Como os custos desses componentes podem variar, precisamos avaliar seu aparelho pessoalmente para oferecer uma proposta justa.</p><a class="cta wa" target="_blank" rel="noopener" href="${wa("Olá, My Fix! Quero uma avaliação presencial do meu "+nome(a.modelo||"iPhone")+(a.arm?" "+armFmt(a.arm):"")+(a.cor?" "+a.cor:"")+".")}">Conversar com a My Fix pelo WhatsApp</a><a class="cta alt" href="${ROOT}catalogo/">Ver iPhones disponíveis</a><button class="rs" onclick="reset()">Refazer avaliação</button></div>`;
  const f=fatores(a,r);
  const pic=imgOf(a.modelo,a.cor)?`<img class="ph" src="${imgOf(a.modelo,a.cor)}" alt="${nome(a.modelo)}">`:phone(a.cor,/Pro|Air/.test(a.modelo));

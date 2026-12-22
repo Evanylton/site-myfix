@@ -37,7 +37,8 @@ O projeto já está separado para a mudança futura: motor (`avaliacao-motor.js`
 
 ## Atualizações comerciais por planilha
 
-- Usar os dados de preços e margens da aba Precos e os descontos de caixa e regras gerais da planilha Base de Avaliação.
+- Atualizar os valores-base líquidos por modelo e capacidade a partir dos preços, margens e reserva de R$ 100,00, mantidos na planilha privada.
+- As regras de caixa e cabo por geração estão em `CONFIG.acessorios` de `data/avaliacao-comercial.js`. A caixa é obrigatória na linha 18; não substituir essas regras pelas antigas abas Modelos/Regras da planilha.
 - Usar a planilha Importação Baterias e Cores como fonte mais recente de custos de bateria e descontos por cor.
 - Não incluir iPhone 13 mini, iPhone 16e, iPhone 17e nem iPhone Air (17 Air) em futuras planilhas ou no simulador: não são aceitos como entrada.
 - Calcular o valor-base (venda à vista menos margem menos reserva) antes de publicar. Não publicar as planilhas privadas.
