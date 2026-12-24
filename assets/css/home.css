@@ -55,3 +55,6 @@
 .institutional-footer p{margin:3px 0;overflow-wrap:break-word}
 @media(max-width:899px){.institutional-footer{margin:18px 16px 0;padding-inline:0}}
 @media(min-width:900px){.institutional-footer{padding:16px 0 24px;width:calc(100% - 48px)}}
+
+/* Atendimento secundário e compacto somente no desktop. */
+@media(min-width:900px){.contact{width:min(100%,760px);margin:24px auto 0;padding:13px 18px;gap:8px 20px;flex-wrap:nowrap;border-radius:16px}.contact h2{font-size:18px}.contact p{font-size:13px;margin-top:3px}.contact-link{min-height:44px;font-size:13px;white-space:nowrap}}

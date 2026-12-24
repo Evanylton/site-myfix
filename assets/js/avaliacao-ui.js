@@ -10,6 +10,20 @@ const lista=x=>x.length>1?x.slice(0,-1).join(", ")+" e "+x[x.length-1]:x[0];
 const marcas=a=>[["tela",a.tela],["traseira",a.traseira],["laterais",a.laterais]].filter(x=>x[1]==="fortes").map(x=>x[0]);
 const $=id=>document.getElementById(id);
 const nome=m=>"iPhone "+m;
+const corLabel=c=>c==="(PRODUCT)RED"?"Vermelho":c;
+const loadedImages=new Set();
+function prefetchColors(m){
+ for(const url of Object.values(IMG[m]||{}))if(url&&!loadedImages.has(url)){
+  loadedImages.add(url);const image=new Image();image.onerror=()=>loadedImages.delete(url);image.src=url;
+ }
+}
+function imageFallback(el){const fallback=el.dataset.fallback;if(fallback&&el.getAttribute("src")!==fallback){el.src=fallback;return}el.onerror=null;el.style.visibility="hidden";el.removeAttribute("src")}
+function imageHTML(a,dimensions=true){
+ const path=imgOf(a.modelo,a.cor),fallback=imgOf(a.modelo);
+ return path?`<img class="ph" src="${path}" data-fallback="${fallback||""}" onerror="imageFallback(this)" alt="${nome(a.modelo)}" ${dimensions?'width="100" height="100"':""}>`:phone(a.cor||(CORES[a.modelo]||[])[0],/Pro|Air/.test(a.modelo));
+}
+function loadPhoneImage(path){if(!path)return Promise.resolve(null);return new Promise(z=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>z(i);i.onerror=()=>z(null);i.src=path})}
+
 const armFmt=g=>+g>=1024?(+g/1024)+" TB":g+" GB";
 const temPreco=(m,g)=>Number.isFinite((BASE[m]||{})[g])&&Number.isFinite(BAT[m]);
 const temAvaliacao=m=>(CAPACIDADES[m]||[]).some(g=>temPreco(m,g));
@@ -49,7 +63,17 @@ function go(n,review=false){
 function cfm(){const a=S.a,s=S.step;if(!DONE[s]?.(a))return;
  S.completed.add(s);
  if(isManualStep(s,a))return go(RESULT);go(s+1)}
-function reset(){S.a=NEW();S.completed.clear();S.expanded=false;S.batteryHelp=false;go(0)}
+const resetIcon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2.4 6M4 5v6h6"/></svg>';
+const resetControl=()=>`<button type="button" class="nav-reset" onclick="requestReset(this)">${resetIcon}<span>Reiniciar avaliação</span></button>`;
+let resetTrigger=null;
+function reset(){S.a=NEW();S.completed.clear();S.expanded=false;S.batteryHelp=false;S.when=null;S.from=0;go(0)}
+function requestReset(trigger){
+ if(!Object.values(S.a).some(v=>Array.isArray(v)?v.length>0:v!==null&&v!=="")){reset();return}
+ const d=$("reset-dialog");if(d.open)return;resetTrigger=trigger||document.activeElement;d.showModal();$("reset-cancel").focus();
+}
+function cancelReset(){const d=$("reset-dialog");if(d.open)d.close();if(resetTrigger?.isConnected)resetTrigger.focus({preventScroll:true});resetTrigger=null}
+function confirmReset(){const d=$("reset-dialog");if(d.open)d.close();resetTrigger=null;reset()}
+
 function voltar(){if(S.step>0)go(S.step===RESULT?S.from:S.step-1)}
 function pick(k,v){const a=S.a;
  if(k==="modelo"&&!temAvaliacao(v)||k==="arm"&&!temPreco(a.modelo,v)||k==="cor"&&!(CORES[a.modelo]||[]).includes(v))return;
@@ -60,16 +84,16 @@ function pick(k,v){const a=S.a;
    if(!temPreco(v,a.arm))a.arm=null;
    if(!(CORES[v]||[]).includes(a.cor))a.cor=null;
   }
-  a[k]=v;if(k==="func"&&v==="sim")a.defeitos=[];if(k==="fezReparo"&&v==="nao")a.pecas=[];
+  a[k]=v;if(k==="modelo")prefetchColors(v);if(k==="func"&&v==="sim")a.defeitos=[];if(k==="fezReparo"&&v==="nao")a.pecas=[];
  }
  S.completed.delete(S.step);
  draw();
 }
 function navigation(){const ready=!!DONE[S.step]?.(S.a),manual=isManualStep(S.step);
- return `<div class="wizard-nav"><button type="button" class="nav-back" onclick="voltar()" ${S.step===0?"disabled":""}>‹ Voltar</button><button type="button" class="nav-next" onclick="cfm()" ${ready?"":"disabled"}>${S.step===3||manual?"Ver avaliação":"Continuar"} <span aria-hidden="true">›</span></button></div>`}
+ return `<div class="wizard-nav"><button type="button" class="nav-back" onclick="voltar()" ${S.step===0?"disabled":""}>‹ Voltar</button>${resetControl()}<button type="button" class="nav-next" onclick="cfm()" ${ready?"":"disabled"}>${S.step===3||manual?"Ver avaliação":"Continuar"} <span aria-hidden="true">›</span></button></div>`}
 function summaryRows(a){const r=[];
  if(a.arm)r.push(["Armazenamento",armFmt(a.arm)]);
- if(a.cor)r.push(["Cor",a.cor]);
+ if(a.cor)r.push(["Cor",corLabel(a.cor)]);
  if(batteryValid(a.saude))r.push(["Saúde da bateria",Number(a.saude)+"%"]);
  if(a.orig)r.push(["Procedência da bateria",ORIG[a.orig]]);
  if(a.func)r.push(["Funcionamento",a.func==="sim"?"Perfeito":a.defeitos.length?lista(a.defeitos):"Com problemas"]);
@@ -81,15 +105,15 @@ function summaryRows(a){const r=[];
 }
 function toggleSummary(){S.expanded=!S.expanded;const card=$("summary-card");if(!card)return;card.classList.toggle("expanded",S.expanded);const b=$("summary-toggle");b.setAttribute("aria-expanded",String(S.expanded));const d=$("summary-details");d.toggleAttribute("inert",!S.expanded&&!matchMedia("(min-width: 900px)").matches)}
 function preview(){const a=S.a;if(!a.modelo)return"";
- const pic=imgOf(a.modelo,a.cor)?`<img class="ph" src="${imgOf(a.modelo,a.cor)}" alt="${nome(a.modelo)}" width="100" height="100">`:phone(a.cor||(CORES[a.modelo]||[])[0],/Pro|Air/.test(a.modelo));
- const meta=[a.arm?armFmt(a.arm):"",a.cor||""].filter(Boolean).join(" · "),rows=summaryRows(a);
+ const pic=imageHTML(a);
+ const meta=[a.arm?armFmt(a.arm):"",corLabel(a.cor)||""].filter(Boolean).join(" · "),rows=summaryRows(a);
  return `<aside id="summary-card" class="pv summary-card${S.expanded?" expanded":""}"><div class="summary-head">${pic}<div class="summary-meta"><small>Avaliação em andamento</small><h2>${nome(a.modelo)}</h2>${meta?`<p>${meta}</p>`:""}</div><button id="summary-toggle" type="button" aria-controls="summary-details" aria-expanded="${S.expanded}" aria-label="Expandir ou recolher resumo" onclick="toggleSummary()">${chev}</button></div><div id="summary-details" class="summary-details"><div class="summary-inner"><dl>${rows.map(([k,v])=>`<div data-summary="${k}"><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl></div></div></aside>`}
 function modelButton(){const a=S.a;return `<button id="model-picker" class="model-picker" type="button" aria-haspopup="dialog" onclick="openModels()"><span>${a.modelo?nome(a.modelo):"Selecione o modelo"}</span><span aria-hidden="true">›</span></button>`}
 const normalizar=t=>String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 function modelsHTML(query=""){const q=normalizar(query),terms=q.split(/\s+/).filter(Boolean),groups=new Map();
  for(const m of LISTA){if(!terms.every(t=>normalizar(nome(m)).includes(t)))continue;const gen=m.split(" ")[0];if(!groups.has(gen))groups.set(gen,[]);groups.get(gen).push(m)}
  if(!groups.size)return '<p class="model-empty">Nenhum modelo encontrado.</p>';
- return [...groups].map(([gen,models])=>`<section class="model-generation"><h3>Linha ${gen}</h3>${models.map(m=>{const available=temAvaliacao(m),selected=m===S.a.modelo,im=imgOf(m),caps=(CAPACIDADES[m]||[]).filter(g=>temPreco(m,g));return `<button type="button" class="model-row${selected?" chosen":""}" ${available?`onclick="selectModel('${m}')"`:"disabled"} aria-pressed="${selected}">${im?`<img src="${im}" alt="" width="48" height="48" loading="lazy">`:""}<span><b>${nome(m)}</b><small>${available?caps.map(armFmt).join(" · "):"Indisponível para avaliação no momento"}</small></span>${selected?'<span class="model-selected" aria-label="Selecionado">✓</span>':""}</button>`}).join("")}</section>`).join("");
+ return [...groups].map(([gen,models])=>`<section class="model-generation"><h3>Linha ${gen}</h3>${models.map(m=>{const available=temAvaliacao(m),selected=m===S.a.modelo,im=imgOf(m),caps=(CAPACIDADES[m]||[]).filter(g=>temPreco(m,g));return `<button type="button" class="model-row${selected?" chosen":""}" ${available?`onclick="selectModel('${m}')"`:"disabled"} aria-pressed="${selected}">${im?`<img src="${im}" onerror="imageFallback(this)" alt="" width="48" height="48" loading="lazy">`:""}<span><b>${nome(m)}</b><small>${available?caps.map(armFmt).join(" · "):"Indisponível para avaliação no momento"}</small></span>${selected?'<span class="model-selected" aria-label="Selecionado">✓</span>':""}</button>`}).join("")}</section>`).join("");
 }
 function openModels(){const d=$("model-dialog"),search=$("model-search");search.value="";$("model-list").innerHTML=modelsHTML();d.classList.remove("closing");d.showModal();document.body.classList.add("model-open");$("model-close").focus()}
 function filterModels(){const list=$("model-list");list.innerHTML=modelsHTML($("model-search").value);list.scrollTop=0}
@@ -100,14 +124,14 @@ const OKL="Excelente ou com pequenas marcas de uso";
 const questionCheck=valid=>valid?'<span class="qcheck" role="img" aria-label="Respondida">✓</span>':"";
 const part=(t,k,items)=>`<section class="question conservation" data-group="${k}"><div class="question-title">${t}${questionCheck(items.some(e=>e[0]===S.a[k]))}</div><div class="conservation-options">${items.map(e=>opt(k,e[0],e[0]==="ok"?"Bom estado":e[0]==="fortes"?"Marcas acentuadas":"Danificada",e[1])).join("")}</div></section>`;
 const group=(key,label,valid,body)=>`<section class="question" data-group="${key}"><div class="question-title">${label}${questionCheck(valid)}</div>${body}</section>`;
-const cores=()=>`<div class="cols">${(CORES[S.a.modelo]||[]).map(c=>`<button class="cc${S.a.cor===c?" on":""}" data-choice="cor:${c}" aria-pressed="${S.a.cor===c}" onclick="pick('cor','${c}')"><span class="dot" style="background:${H[c]}"></span><small>${c}</small></button>`).join("")}</div>`;
+const cores=()=>`<div class="cols">${(CORES[S.a.modelo]||[]).map(c=>`<button class="cc${S.a.cor===c?" on":""}" data-choice="cor:${c}" aria-pressed="${S.a.cor===c}" onclick="pick('cor','${c}')"><span class="dot" style="background:${H[c]}"></span><small>${corLabel(c)}</small></button>`).join("")}</div>`;
 const how=`<div class="how"><h2>Como funciona</h2><ol><li><i>1</i><div><b>Conte sobre o seu iPhone</b><span>Modelo, bateria e estado, em poucos toques.</span></div></li><li><i>2</i><div><b>Saiba na hora</b><span>Cálculo automático, sem precisar falar com vendedor.</span></div></li><li><i>3</i><div><b>Faça o seu upgrade</b><span>Chame a My Fix no WhatsApp e use o valor na compra de outro iPhone.</span></div></li></ol></div><p class="trust">Ainda não escolheu o próximo? <a href="${ROOT}catalogo/">Veja os iPhones disponíveis</a></p>`;
 const escapeAttr=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const batteryError=v=>v!==""&&!batteryValid(v);
 function batteryField(){
  const raw=S.a.saude,invalid=batteryError(raw);
  return `<p class="battery-description">Informe a capacidade máxima da bateria do seu iPhone.</p>
- <div class="battery-input-wrap${invalid?" invalid":""}"><input id="battery-capacity" aria-label="Capacidade máxima da bateria" aria-describedby="battery-error" aria-invalid="${invalid}" type="text" inputmode="numeric" pattern="[0-9]{1,3}" autocomplete="off" placeholder="Ex.: 87" value="${escapeAttr(raw)}" oninput="updateBattery(this.value)"><span aria-hidden="true">%</span></div>
+ <div class="battery-input-wrap${invalid?" invalid":""}"><input id="battery-capacity" aria-label="Saúde da bateria" aria-describedby="battery-error" aria-invalid="${invalid}" type="text" inputmode="numeric" pattern="[0-9]{1,3}" autocomplete="off" placeholder="Ex.: 87" value="${escapeAttr(raw)}" oninput="updateBattery(this.value)"><span aria-hidden="true">%</span></div>
  <p id="battery-error" class="battery-error" role="status" ${invalid?"":"hidden"}>Informe um número inteiro entre 0 e 100.</p>
  <details class="battery-help" ${S.batteryHelp?"open":""} ontoggle="S.batteryHelp=this.open"><summary>Como consultar a capacidade máxima?</summary><p>Acesse Ajustes → Bateria → Saúde da Bateria e consulte a capacidade máxima.</p></details>`;
 }
@@ -132,9 +156,9 @@ ${a.modelo?group("armazenamento","Armazenamento",modelDone(a),`<div class="stora
 ${a.modelo?group("cor","Cor do aparelho",!!a.cor,cores()):""}</div>${!a.modelo?how:""}`},
 ()=>{const a=S.a,lst=k=>`<div class="multi-options">${DEF.map(d=>opt(k,d,d)).join("")}</div>`;
  return `<h1>Condição técnica.</h1><p class="sub">Vamos conhecer melhor o seu iPhone.</p><div class="question-surface technical">
- ${group("saude","Capacidade máxima da bateria",batteryValid(a.saude),batteryField())}
- ${group("orig","Originalidade da bateria",!!a.orig,`<div class="choice-list three">${opt("orig","orig","Original Apple")}${opt("orig","myfix","Substituída pela My Fix")}${opt("orig","outra","Substituída em outra assistência")}</div>`)}
- ${group("func","Condição de funcionamento",funcDone(a),`<div class="choice-list">${opt("func","sim","Todas as funções operam normalmente.")}${opt("func","nao","Apresenta alguma falha de funcionamento.")}</div>${a.func==="nao"?`<h2 data-group="defeitos">Quais problemas?</h2>${lst("defeitos")}`:""}`)}
+ ${group("saude","Saúde da bateria",batteryValid(a.saude),batteryField())}
+ ${group("orig","Condição da bateria",!!a.orig,`<div class="choice-list three">${opt("orig","orig","Original Apple")}${opt("orig","myfix","Substituída pela My Fix")}${opt("orig","outra","Substituída em outra assistência")}</div>`)}
+ ${group("func","Funcionamento",funcDone(a),`<div class="choice-list">${opt("func","sim","Tudo funcionando perfeitamente")}${opt("func","nao","Apresenta alguma falha de funcionamento.")}</div>${a.func==="nao"?`<h2 data-group="defeitos">Quais problemas?</h2>${lst("defeitos")}`:""}`)}
  ${group("reparos","Histórico de manutenção",repairDone(a),`<div class="segments">${opt("fezReparo","nao","Nunca reparado")}${opt("fezReparo","sim","Já passou por reparo")}</div>${a.fezReparo==="sim"?`<h2 data-group="pecas">Qual peça foi substituída?</h2>${lst("pecas")}<p class="nt">A bateria não entra aqui: ela é perguntada em outra etapa.</p>`:""}`)}</div>`},
 ()=>`<h1>Como está a aparência?</h1><p class="sub">Avalie cada parte separadamente.</p><div class="question-surface">${part("Tela","tela",[["ok",OKL],["fortes","Marcas fortes e muito aparentes"],["reparo","Trincada, quebrada ou com manchas"]])}${part("Traseira e área da câmera","traseira",[["ok",OKL],["fortes","Marcas fortes e muito aparentes"],["reparo","Trincada ou quebrada"]])}${part("Laterais","laterais",[["ok",OKL],["fortes","Marcas fortes ou pequenos amassados estéticos"],["reparo","Dano estrutural ou que exige reparo"]])}</div>`,
 ()=>`<h1>Você tem os acessórios originais?</h1><div class="question-surface">${group("caixa","Caixa original",!!S.a.caixa,`<div class="segments">${opt("caixa","sim","Sim")}${opt("caixa","nao","Não")}</div>`)}${group("cabo","Cabo original",!!S.a.cabo,`<div class="segments">${opt("cabo","sim","Sim")}${opt("cabo","nao","Não")}</div>`)}</div>`];
@@ -152,8 +176,8 @@ async function makeImg(){
  let y=P;
  const T=(t,sz,wt,col,al,lh)=>{x.font=wt+" "+sz+"px "+F;x.fillStyle=col;x.textAlign=al;const px=al==="center"?CW/2:P;for(const l of wr(t,TW)){x.fillText(l,px,y);y+=lh}};
  T("MYFIX",34,800,"#1d1d1f","center",80);
- const im=imgOf(a.modelo,a.cor);let img=null;
- if(im)img=await new Promise(z=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>z(i);i.onerror=()=>z(null);i.src=im});
+ const im=imgOf(a.modelo,a.cor),fallback=imgOf(a.modelo);let img=await loadPhoneImage(im);
+ if(!img&&fallback!==im)img=await loadPhoneImage(fallback);
  const ph=300;
  if(img){const w=img.width/img.height*ph;x.drawImage(img,(CW-w)/2,y,w,ph)}
  else{const s=ph/96,X=(CW-50*s)/2,pro=/Pro|Air/.test(a.modelo);
@@ -191,15 +215,15 @@ async function shareImg(){
  $("sm").textContent="Imagem da avaliação salva no seu aparelho. Anexe-a na conversa do WhatsApp que vamos abrir.";
  window.open(wa(msg),"_blank","noopener")}
 function wa(txt){return `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(txt)}`}
-function resumo(a=S.a){const m=marcas(a);return [["Modelo",nome(a.modelo)],["Armazenamento",armFmt(a.arm)],["Cor",a.cor],["Saúde da bateria",Number(a.saude)+"%"],["Procedência da bateria",ORIG[a.orig]],["Conservação",m.length?"Marcas de uso forte ou aparente: "+lista(m):"Bom estado"],["Caixa e cabo","Caixa: "+(a.caixa==="sim"?"sim":"não")+" · Cabo: "+(a.cabo==="sim"?"sim":"não")]]}
+function resumo(a=S.a){const m=marcas(a);return [["Modelo",nome(a.modelo)],["Armazenamento",armFmt(a.arm)],["Cor",corLabel(a.cor)],["Saúde da bateria",Number(a.saude)+"%"],["Procedência da bateria",ORIG[a.orig]],["Conservação",m.length?"Marcas de uso forte ou aparente: "+lista(m):"Bom estado"],["Caixa e cabo","Caixa: "+(a.caixa==="sim"?"sim":"não")+" · Cabo: "+(a.cabo==="sim"?"sim":"não")]]}
 function resultado(an){
  const r=avaliar(S.a),a=S.a;
  if(r.s==="erro")return `<div class="res${an}"><h1>Avaliação indisponível</h1><p class="sub">${r.msg}</p></div>`;
- if(r.s==="inelegivel"&&r.motivo==="caixa_obrigatoria")return `<div class="res${an}"><h1>Caixa original obrigatória</h1><p class="sub">Para aparelhos da linha iPhone 18, a apresentação da caixa original é obrigatória para o recebimento na MyFix.</p><a class="cta wa" target="_blank" rel="noopener" href="${wa("Olá, My Fix! Tenho uma dúvida sobre a obrigatoriedade da caixa original para a linha iPhone 18.")}">Esclarecer dúvidas pelo WhatsApp</a><button class="rs" onclick="reset()">Refazer avaliação</button></div>`;
- if(r.s==="presencial")return `<div class="res${an}"><h1>Seu iPhone precisa de uma avaliação presencial.</h1><p class="sub">Identificamos uma condição que pode exigir substituição de peças ou reparos. Como os custos desses componentes podem variar, precisamos avaliar seu aparelho pessoalmente para oferecer uma proposta justa.</p><a class="cta wa" target="_blank" rel="noopener" href="${wa("Olá, My Fix! Quero uma avaliação presencial do meu "+nome(a.modelo||"iPhone")+(a.arm?" "+armFmt(a.arm):"")+(a.cor?" "+a.cor:"")+".")}">Conversar com a My Fix pelo WhatsApp</a><a class="cta alt" href="${ROOT}catalogo/">Ver iPhones disponíveis</a><button class="rs" onclick="reset()">Refazer avaliação</button></div>`;
+ if(r.s==="inelegivel"&&r.motivo==="caixa_obrigatoria")return `<div class="res${an}"><h1>Caixa original obrigatória</h1><p class="sub">Para aparelhos da linha iPhone 18, a apresentação da caixa original é obrigatória para o recebimento na MyFix.</p><a class="cta wa" target="_blank" rel="noopener" href="${wa("Olá, My Fix! Tenho uma dúvida sobre a obrigatoriedade da caixa original para a linha iPhone 18.")}">Esclarecer dúvidas pelo WhatsApp</a><button class="rs" onclick="requestReset(this)">Refazer avaliação</button></div>`;
+ if(r.s==="presencial")return `<div class="res${an}"><h1>Seu iPhone precisa de uma avaliação presencial.</h1><p class="sub">Identificamos uma condição que pode exigir substituição de peças ou reparos. Como os custos desses componentes podem variar, precisamos avaliar seu aparelho pessoalmente para oferecer uma proposta justa.</p><a class="cta wa" target="_blank" rel="noopener" href="${wa("Olá, My Fix! Quero uma avaliação presencial do meu "+nome(a.modelo||"iPhone")+(a.arm?" "+armFmt(a.arm):"")+(a.cor?" "+corLabel(a.cor):"")+".")}">Conversar com a My Fix pelo WhatsApp</a><a class="cta alt" href="${ROOT}catalogo/">Ver iPhones disponíveis</a><button class="rs" onclick="requestReset(this)">Refazer avaliação</button></div>`;
  const f=fatores(a,r);
- const pic=imgOf(a.modelo,a.cor)?`<img class="ph" src="${imgOf(a.modelo,a.cor)}" alt="${nome(a.modelo)}">`:phone(a.cor,/Pro|Air/.test(a.modelo));
- return `<div class="res${an}">${pic}<div class="sub" style="margin:0">Oba!! Seu iPhone foi avaliado em:</div><div class="val">${brl(r.valor)}</div><p class="sub" style="margin:0;font-size:14px">Seu próximo iPhone já ficou mais barato!<br>Você pode usar esse valor como entrada no seu upgrade.</p><p class="nt" style="margin:8px 0 0">*Avaliação realizada em ${quando(S.when)}</p><div class="sm">${resumo().map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join("")}</div><div class="fl"><b>Fatores considerados</b>${f.map(x=>`<div>${x}</div>`).join("")}</div><button class="cta" onclick="shareImg()">Quero fazer meu upgrade!</button><a class="cta alt" href="${ROOT}catalogo/">Ver iPhones disponíveis</a><p class="nt" id="sm" style="margin-top:10px"></p><p class="nt">Valor estimado com base nas informações fornecidas. Esta avaliação pode ter reajuste e está sujeita à conferência das condições físicas e funcionais do aparelho pela My Fix.</p><button class="rs" onclick="reset()">Avaliar outro aparelho</button></div>`}
+ const pic=imageHTML(a,false);
+ return `<div class="res${an}">${pic}<div class="sub" style="margin:0">Oba!! Seu iPhone foi avaliado em:</div><div class="val">${brl(r.valor)}</div><p class="sub" style="margin:0;font-size:14px">Seu próximo iPhone já ficou mais barato!<br>Você pode usar esse valor como entrada no seu upgrade.</p><p class="nt" style="margin:8px 0 0">*Avaliação realizada em ${quando(S.when)}</p><div class="sm">${resumo().map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join("")}</div><div class="fl"><b>Fatores considerados</b>${f.map(x=>`<div>${x}</div>`).join("")}</div><button class="cta" onclick="shareImg()">Quero fazer meu upgrade!</button><a class="cta alt" href="${ROOT}catalogo/">Ver iPhones disponíveis</a><p class="nt" id="sm" style="margin-top:10px"></p><p class="nt">Valor estimado com base nas informações fornecidas. Esta avaliação pode ter reajuste e está sujeita à conferência das condições físicas e funcionais do aparelho pela My Fix.</p><button class="rs" onclick="requestReset(this)">Avaliar outro aparelho</button></div>`}
 // Atualiza os componentes sem repetir a animação de entrada a cada resposta.
 function draw(){
  const app=$("app"),enter=S.anim,an=enter?(S.dir<0?" anim back-in":" anim"):"",result=S.step===RESULT;
@@ -210,9 +234,9 @@ function draw(){
  S.anim=false;
  $("simulador").setAttribute("data-mode",result?"result":"questions");document.body.classList.toggle("wizard-active",!result);
  $("wizard-steps").innerHTML=result?"":stepper();
- app.innerHTML=result?`<button class="bk" onclick="voltar()">‹ Voltar</button>`+resultado(an):`<div class="wizard-layout${S.a.modelo?" has-summary":""}">${preview()}<div class="wizard-main"><div class="step-body stage-${S.step}${an}">${STEPS[S.step]()}</div>${navigation()}</div></div>`;
+ app.innerHTML=result?`<div class="result-controls"><button class="bk" onclick="voltar()">‹ Voltar</button>${resetControl()}</div>`+resultado(an):`<div class="wizard-layout${S.a.modelo?" has-summary":""}">${preview()}<div class="wizard-main"><div class="step-body stage-${S.step}${an}">${STEPS[S.step]()}</div>${navigation()}</div></div>`;
  const pic=app.querySelector(".pv img.ph");
- if(pic&&oldPic&&pic.getAttribute("src")===oldPic.getAttribute("src")){oldPic.classList.remove("image-in");pic.replaceWith(oldPic)}else if(pic)pic.classList.add("image-in");
+ if(pic&&oldPic&&pic.getAttribute("src")===oldPic.getAttribute("src")){oldPic.classList.remove("image-in");pic.replaceWith(oldPic)}else if(pic){if(pic.complete&&pic.naturalWidth)pic.classList.add("image-in");else pic.addEventListener("load",()=>pic.classList.add("image-in"),{once:true})}
  if(!enter){
   for(const el of app.querySelectorAll("[data-group]")){const key=el.dataset.group;if(!oldGroups.has(key))el.classList.add("group-in");else if(!oldGroups.get(key)&&el.querySelector(".qcheck"))el.querySelector(".qcheck").classList.add("check-in")}
   for(const el of app.querySelectorAll("[data-choice].on"))if(!oldSelected.has(el.dataset.choice))el.classList.add("select-in");
@@ -237,6 +261,8 @@ function animateValue(){
  function tick(now){if(gen!==S.geracao||!el.isConnected)return;const t=Math.min(1,(now-start)/duration);visual.textContent=brl(Math.round((initial+(value-initial)*(1-(1-t)**3))*100)/100);if(t<1)requestAnimationFrame(tick);else visual.textContent=brl(value)}
  requestAnimationFrame(tick)
 }
+const resetDialog=$("reset-dialog");
+resetDialog.addEventListener("cancel",e=>{e.preventDefault();cancelReset()});
 const modelDialog=$("model-dialog");
 modelDialog.addEventListener("cancel",e=>{e.preventDefault();closeModels()});
 modelDialog.addEventListener("click",e=>{if(e.target===modelDialog){const r=modelDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModels()}});
