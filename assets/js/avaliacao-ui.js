@@ -216,14 +216,33 @@ async function shareImg(){
  window.open(wa(msg),"_blank","noopener")}
 function wa(txt){return `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(txt)}`}
 function resumo(a=S.a){const m=marcas(a);return [["Modelo",nome(a.modelo)],["Armazenamento",armFmt(a.arm)],["Cor",corLabel(a.cor)],["Saúde da bateria",Number(a.saude)+"%"],["Procedência da bateria",ORIG[a.orig]],["Conservação",m.length?"Marcas de uso forte ou aparente: "+lista(m):"Bom estado"],["Caixa e cabo","Caixa: "+(a.caixa==="sim"?"sim":"não")+" · Cabo: "+(a.cabo==="sim"?"sim":"não")]]}
+// Mesmo padrão de linhas do resultado financeiro, com os dados efetivamente preenchidos.
+function resultRows(rows){return rows.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join("")}
+function manualReasons(a){
+ const reasons=[];
+ // Os itens abaixo correspondem às condições de encaminhamento já verificadas pelo motor.
+ // Não atribuir motivo a uma avaliação presencial que não possui essas respostas.
+ if(a.defeitos?.length)reasons.push("Falha de funcionamento");
+ if(a.pecas?.length)reasons.push("Histórico de reparos");
+ if(a.tela==="reparo")reasons.push("Condição da tela");
+ if(a.traseira==="reparo")reasons.push("Condição da traseira");
+ if(a.laterais==="reparo")reasons.push("Condição da estrutura do aparelho");
+ return reasons;
+}
+function resultadoPresencial(an,a){
+ const rows=[...(a.modelo?[["Modelo",nome(a.modelo)]]:[]),...summaryRows(a).map(([k,v])=>[k==="Procedência da bateria"?"Condição da bateria":k,v])];
+ const reasons=manualReasons(a);
+ const msg="Olá, My Fix! Quero uma avaliação presencial do meu "+nome(a.modelo||"iPhone")+(a.arm?" "+armFmt(a.arm):"")+(a.cor?" "+corLabel(a.cor):"")+".";
+ return `<div class="res res-presencial${an}">${a.modelo?imageHTML(a,false):""}<h1>Avaliação presencial necessária</h1><p class="sub">Precisamos analisar seu iPhone pessoalmente para determinar o valor de avaliação.</p>${rows.length?`<section class="manual-summary" aria-labelledby="manual-summary-title"><h2 id="manual-summary-title">Resumo do aparelho</h2><div class="sm">${resultRows(rows)}</div></section>`:""}${reasons.length?`<section class="manual-reasons fl" aria-labelledby="manual-reasons-title"><h2 id="manual-reasons-title">Motivo do encaminhamento</h2><ul>${reasons.map(reason=>`<li>${reason}</li>`).join("")}</ul></section>`:""}<a class="cta" target="_blank" rel="noopener noreferrer" href="${wa(msg)}">Fale com nossa equipe</a><button type="button" class="rs" onclick="requestReset(this)">Reiniciar avaliação</button><a class="cta alt" href="${ROOT}catalogo/">Ver iPhones disponíveis</a></div>`;
+}
 function resultado(an){
  const r=avaliar(S.a),a=S.a;
  if(r.s==="erro")return `<div class="res${an}"><h1>Avaliação indisponível</h1><p class="sub">${r.msg}</p></div>`;
  if(r.s==="inelegivel"&&r.motivo==="caixa_obrigatoria")return `<div class="res${an}"><h1>Caixa original obrigatória</h1><p class="sub">Para aparelhos da linha iPhone 18, a apresentação da caixa original é obrigatória para o recebimento na MyFix.</p><a class="cta wa" target="_blank" rel="noopener" href="${wa("Olá, My Fix! Tenho uma dúvida sobre a obrigatoriedade da caixa original para a linha iPhone 18.")}">Esclarecer dúvidas pelo WhatsApp</a><button class="rs" onclick="requestReset(this)">Refazer avaliação</button></div>`;
- if(r.s==="presencial")return `<div class="res${an}"><h1>Seu iPhone precisa de uma avaliação presencial.</h1><p class="sub">Identificamos uma condição que pode exigir substituição de peças ou reparos. Como os custos desses componentes podem variar, precisamos avaliar seu aparelho pessoalmente para oferecer uma proposta justa.</p><a class="cta wa" target="_blank" rel="noopener" href="${wa("Olá, My Fix! Quero uma avaliação presencial do meu "+nome(a.modelo||"iPhone")+(a.arm?" "+armFmt(a.arm):"")+(a.cor?" "+corLabel(a.cor):"")+".")}">Conversar com a My Fix pelo WhatsApp</a><a class="cta alt" href="${ROOT}catalogo/">Ver iPhones disponíveis</a><button class="rs" onclick="requestReset(this)">Refazer avaliação</button></div>`;
+ if(r.s==="presencial")return resultadoPresencial(an,a);
  const f=fatores(a,r);
  const pic=imageHTML(a,false);
- return `<div class="res${an}">${pic}<div class="sub" style="margin:0">Oba!! Seu iPhone foi avaliado em:</div><div class="val">${brl(r.valor)}</div><p class="sub" style="margin:0;font-size:14px">Seu próximo iPhone já ficou mais barato!<br>Você pode usar esse valor como entrada no seu upgrade.</p><p class="nt" style="margin:8px 0 0">*Avaliação realizada em ${quando(S.when)}</p><div class="sm">${resumo().map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join("")}</div><div class="fl"><b>Fatores considerados</b>${f.map(x=>`<div>${x}</div>`).join("")}</div><button class="cta" onclick="shareImg()">Quero fazer meu upgrade!</button><a class="cta alt" href="${ROOT}catalogo/">Ver iPhones disponíveis</a><p class="nt" id="sm" style="margin-top:10px"></p><p class="nt">Valor estimado com base nas informações fornecidas. Esta avaliação pode ter reajuste e está sujeita à conferência das condições físicas e funcionais do aparelho pela My Fix.</p><button class="rs" onclick="requestReset(this)">Avaliar outro aparelho</button></div>`}
+ return `<div class="res${an}">${pic}<div class="sub" style="margin:0">Oba!! Seu iPhone foi avaliado em:</div><div class="val">${brl(r.valor)}</div><p class="sub" style="margin:0;font-size:14px">Seu próximo iPhone já ficou mais barato!<br>Você pode usar esse valor como entrada no seu upgrade.</p><p class="nt" style="margin:8px 0 0">*Avaliação realizada em ${quando(S.when)}</p><div class="sm">${resultRows(resumo())}</div><div class="fl"><b>Fatores considerados</b>${f.map(x=>`<div>${x}</div>`).join("")}</div><button class="cta" onclick="shareImg()">Quero fazer meu upgrade!</button><a class="cta alt" href="${ROOT}catalogo/">Ver iPhones disponíveis</a><p class="nt" id="sm" style="margin-top:10px"></p><p class="nt">Valor estimado com base nas informações fornecidas. Esta avaliação pode ter reajuste e está sujeita à conferência das condições físicas e funcionais do aparelho pela My Fix.</p><button class="rs" onclick="requestReset(this)">Avaliar outro aparelho</button></div>`}
 // Atualiza os componentes sem repetir a animação de entrada a cada resposta.
 function draw(){
  const app=$("app"),enter=S.anim,an=enter?(S.dir<0?" anim back-in":" anim"):"",result=S.step===RESULT;

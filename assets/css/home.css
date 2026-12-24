@@ -39,8 +39,20 @@
 @media(min-width:640px){.hero{padding-top:30px}.jc{padding:19px;gap:16px}.card-description{font-size:14px}.card-action{font-size:14px}.benefits h2,.reputation h2,.contact h2{font-size:23px}.benefit-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.benefit-grid li{font-size:14px}}
 @media(min-width:760px){.jor{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.jc{padding:16px;gap:12px;align-items:center}.jc h2{font-size:22px}.jc .vis{width:100%}.contact{padding:20px 24px}.benefits,.reputation{margin-top:30px;padding-top:23px}.store-section{max-width:760px}}
 @media(min-width:900px){#home-main{padding-inline:24px}.hero{padding:38px 0 26px}.jor{gap:20px}.jc{padding:20px;gap:18px}.jc h2{font-size:clamp(22px,2.55vw,28px)}.card-description{font-size:14px}.card-action{padding-top:9px}.benefit-grid{margin-top:18px}}
-@media(hover:hover) and (pointer:fine){.jc:hover{border-color:#bcbcc1}.jc:hover .card-action span{transform:translateX(3px)}.contact-link:hover,.text-link:hover{text-decoration:underline}}
-@media(prefers-reduced-motion:reduce){.jc,.card-action span,.contact-link{transition:none!important}}
+@media(hover:hover) and (pointer:fine){.contact-link:hover,.text-link:hover{text-decoration:underline}}
+/* Separação apenas no desktop; o card institucional permanece secundário. */
+@media(min-width:900px){.benefits{margin-top:56px;padding-top:0;border-top:0}}
+@media(min-width:900px) and (hover:hover) and (pointer:fine){
+ .jc{cursor:pointer;transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease}
+ .jc .vis img,.jc .card-action span{transition:transform .24s ease}
+ .jc:hover:not(:active){transform:translateY(-4px);box-shadow:0 10px 26px rgba(0,0,0,.085)}
+ .jc:hover .vis img{transform:scale(1.03)}
+ .jc:hover .card-action span{transform:translateX(4px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .jc,.jc .vis img,.card-action span,.contact-link{transition:none!important}
+ .jc:hover:not(:active),.jc:hover .vis img,.jc:hover .card-action span{transform:none}
+}
 /* Rodapé institucional, preservado no mesmo padrão dos outros setores. */
 .institutional-footer{max-width:1112px;margin:24px auto 0;padding:16px 16px 24px;color:var(--tx2);font-size:12px;line-height:1.5;border-top:1px solid #d2d2d7}
 .institutional-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin-bottom:7px}
