@@ -64,3 +64,11 @@ Edite `data/home.js` para alterar títulos, descrições, imagens dos dois acess
 - Reputação: em `HOME_CONFIG.google`, coloque o link oficial do perfil de avaliações da MyFix em `url` e defina `ativo:true`. A seção aparece somente com um endereço HTTPS de um domínio reconhecido do Google configurado. Para mostrar apenas o link, mantenha `nota:null`, `quantidade:null` e `verificadoEm:""`. Preencha esses três campos somente com dados verificáveis e a data real da consulta (AAAA-MM-DD); revise periodicamente.
 - WhatsApp, Instagram e endereço permanecem em `data/loja.js`.
 - A página inicial não consulta o estoque ou os resultados da avaliação; os dois links continuam independentes.
+
+## Atualizar imagens por cor no simulador
+
+1. Salve uma imagem transparente em WebP ou PNG na pasta `assets/img/avaliacao/iphone-<modelo>/`. Use nomes simples, sem acentos e com hífen (ex.: `azul-profundo.webp`).
+2. Padronize em 720 × 720 px, centralizando o aparelho sem distorção e mantendo uma margem transparente discreta.
+3. Abra `data/avaliacao-modelos.js`, procure o modelo dentro de `IMG` e associe a chave exata da cor em `CORES` ao caminho relativo, usando `ROOT+"assets/img/avaliacao/iphone-17-pro-max/azul-profundo.webp"`.
+4. Preserve a chave `default` para a imagem inicial e de contingência. Para Vermelho, a chave interna permanece `(PRODUCT)RED`, pois está ligada aos descontos por cor.
+5. Atualize o versionamento da referência ao arquivo de modelos em `avaliar/index.html` e publique o arquivo JS e a imagem. Não altere os dados comerciais para atualizar uma fotografia.

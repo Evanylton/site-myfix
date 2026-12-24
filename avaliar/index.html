@@ -4,14 +4,21 @@
 <meta name="description" content="Avaliação automática do seu iPhone seminovo. Veja na hora quanto a My Fix paga e use o valor como entrada em outro aparelho.">
 <meta name="claude:search" content="Simulador de avaliação automática de iPhones da My Fix, loja de Assú/RN. O cliente escolhe modelo e armazenamento, informa cor, bateria, funcionamento, conservação e acessórios e vê na hora quanto o aparelho vale na troca por outro iPhone. Visual limpo e minimalista.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#F5F5F7"><meta name="color-scheme" content="light only">
-<link rel="icon" href="../assets/img/logo.jpg">
-<link rel="stylesheet" href="../assets/css/base.css?v=20261222-5"><link rel="stylesheet" href="../assets/css/avaliar.css?v=20261222-5"><link rel="stylesheet" href="../assets/css/avaliar-premium.css?v=20261222-5">
+<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="../assets/img/favicon/myfix.ico?v=20261224">
+<link rel="icon" type="image/png" sizes="16x16" href="../assets/img/favicon/myfix-16.png?v=20261224">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon/myfix-32.png?v=20261224">
+<link rel="icon" type="image/png" sizes="48x48" href="../assets/img/favicon/myfix-48.png?v=20261224">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/img/favicon/myfix-192.png?v=20261224">
+<link rel="icon" type="image/png" sizes="512x512" href="../assets/img/favicon/myfix-512.png?v=20261224">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/img/favicon/myfix-180.png?v=20261224">
+<link rel="stylesheet" href="../assets/css/base.css?v=20261222-5"><link rel="stylesheet" href="../assets/css/avaliar.css?v=20261222-5"><link rel="stylesheet" href="../assets/css/avaliar-premium.css?v=20261224-1">
 </head><body>
 <header id="site-header"></header>
 <main class="w" id="simulador" data-mode="questions"><nav id="wizard-steps" aria-label="Progresso da avaliação"></nav><div class="pt" id="pt"></div><div class="pb" role="progressbar" aria-label="Progresso da avaliação" aria-valuemin="0" aria-valuemax="100"><i id="pg"></i></div><div id="app"></div></main>
 <footer id="simulator-footer" class="institutional-footer"></footer>
 <dialog id="model-dialog" aria-labelledby="model-title"><div class="model-sheet"><div class="model-heading"><h2 id="model-title">Selecione seu iPhone</h2><button id="model-close" type="button" onclick="closeModels()" aria-label="Fechar seletor">×</button></div><label class="sr-only" for="model-search">Buscar modelo</label><div class="model-search-box"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><input id="model-search" type="search" placeholder="Buscar modelo" autocomplete="off" oninput="filterModels()"></div><div id="model-list" class="model-list" aria-live="polite"></div></div></dialog>
+<dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-desc"><h2 id="reset-title">Reiniciar avaliação?</h2><p id="reset-desc">As informações preenchidas serão apagadas.</p><div class="reset-actions"><button id="reset-cancel" type="button" onclick="cancelReset()">Cancelar</button><button type="button" onclick="confirmReset()">Reiniciar</button></div></dialog>
 <script>var ROOT="../",PAGE="avaliar"</script>
 <script src="../data/loja.js?v=20261222-5"></script><script src="../assets/js/shell.js?v=20261222-5"></script>
-<script src="../data/avaliacao-comercial.js?v=20261222-1"></script><script src="../data/avaliacao-modelos.js?v=20261221-2"></script><script src="../assets/js/avaliacao-motor.js?v=20261222-5"></script><script src="../assets/js/avaliacao-ui.js?v=20261222-5"></script>
+<script src="../data/avaliacao-comercial.js?v=20261222-1"></script><script src="../data/avaliacao-modelos.js?v=20261224-1"></script><script src="../assets/js/avaliacao-motor.js?v=20261222-5"></script><script src="../assets/js/avaliacao-ui.js?v=20261224-1"></script>
 </body></html>
