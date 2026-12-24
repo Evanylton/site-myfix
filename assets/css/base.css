@@ -7,19 +7,38 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:"SF Pro Display",
 button{font:inherit;color:inherit}
 a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-/* cabeçalho */
+/* Cabeçalho compartilhado — navegação discreta e interação por cursor. */
 .site-header{position:sticky;top:0;z-index:50;background:rgba(245,245,247,.82);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid rgba(0,0,0,.06);padding-top:env(safe-area-inset-top,0px)}
-.site-bar{display:flex;align-items:center;gap:16px;height:var(--hh);max-width:1080px;margin:0 auto;padding:0 20px}
-.site-brand{display:flex;align-items:center;gap:10px;color:var(--tx);text-decoration:none;font-weight:800;letter-spacing:.05em;font-size:19px}
+.site-bar{display:flex;align-items:center;gap:14px;height:var(--hh);max-width:1160px;margin:0 auto;padding:0 24px}
+.site-brand{display:flex;align-items:center;gap:10px;color:var(--tx);text-decoration:none;font-weight:800;letter-spacing:.05em;font-size:19px;flex:none}
 .site-brand img{width:34px;height:34px;border-radius:50%;object-fit:cover}
-.site-nav{margin-left:auto;display:flex;align-items:center;gap:4px}
-.site-nav a{padding:10px 14px;border-radius:999px;color:var(--tx);text-decoration:none;font-size:15px;font-weight:500}
-.site-nav a:hover{background:rgba(0,0,0,.05)}.site-nav a[aria-current=page]{font-weight:700}
-.site-nav a.pill{background:var(--tx);color:#fff;font-weight:600;margin-left:6px}.site-nav a.pill:hover{background:#000}
-.site-menu{display:none;margin-left:auto;width:44px;height:44px;border:0;background:none;border-radius:12px;cursor:pointer;place-items:center}
+.site-nav{margin-left:auto;display:flex;align-items:center;gap:24px;min-width:0}
+.site-nav a{position:relative;display:flex;align-items:center;min-height:44px;padding:10px 0;color:#55555a;text-decoration:none;font-size:15px;font-weight:500;line-height:1.4;white-space:nowrap}
+.site-nav .site-contact{display:none}
+.site-instagram{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:12px;transition:background .18s,transform .16s}
+.site-instagram img{display:block;width:19px;height:19px}
+.site-instagram:active{transform:scale(.985)}
+.site-menu{display:none;margin-left:auto;width:44px;height:44px;border:0;background:none;border-radius:12px;cursor:pointer;place-items:center;flex:none}
 .site-menu svg{width:24px;height:24px;stroke:var(--tx);fill:none;stroke-width:2;stroke-linecap:round}
+@media(min-width:900px){.site-nav .site-contact{display:flex}}
+@media(min-width:720px) and (max-width:899px){.site-bar{padding-inline:20px}.site-nav{gap:20px}}
+@media(min-width:720px) and (hover:hover) and (pointer:fine){
+ .site-nav a{transition:color .22s ease}
+ .site-nav a::after{content:"";position:absolute;height:1.5px;bottom:5px;left:0;right:0;background:var(--tx);transform:scaleX(0);transform-origin:left;transition:transform .22s ease;pointer-events:none}
+ .site-nav a:hover{color:var(--tx)}
+ .site-nav a:hover::after{transform:scaleX(1)}
+}
+@media(hover:hover) and (pointer:fine){.site-instagram:hover{background:#e8e8eb}}
 @media(max-width:719px){
+ .site-bar{padding-inline:16px;gap:5px}
+ .site-brand{gap:8px}
+ .site-instagram{margin-left:auto}
+ .site-instagram+.site-menu{margin-left:0}
  .site-menu{display:grid}
  .site-nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;gap:4px;padding:10px 16px 18px;background:rgba(245,245,247,.98);border-bottom:1px solid var(--ln);box-shadow:0 18px 30px rgba(0,0,0,.08)}
- .site-header.open .site-nav{display:flex}.site-nav a{padding:15px 16px;font-size:17px;border-radius:14px}.site-nav a.pill{text-align:center;margin:6px 0 0}}
+ .site-header.open .site-nav{display:flex}
+ .site-nav a{padding:15px 16px;font-size:17px;border-radius:14px;white-space:normal}
+}
+@media(max-width:359px){.site-bar{padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){.site-nav a,.site-nav a::after,.site-instagram{transition:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

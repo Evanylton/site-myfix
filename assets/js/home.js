@@ -13,15 +13,6 @@ const icons={
 };
 const arrow=direction=>direction==="external"?"↗":"→";
 function instagramURL(){return "https://instagram.com/"+encodeURIComponent(INSTAGRAM)}
-// O cabeçalho compartilhado permanece intacto; o ícone existe apenas nesta página.
-if(INSTAGRAM){
- const bar=document.querySelector("#site-header .site-bar"),menu=$("site-menu");
- if(bar&&menu){
-  const a=document.createElement("a");a.className="home-instagram";a.href=instagramURL();a.target="_blank";a.rel="noopener noreferrer";a.setAttribute("aria-label","Instagram da MyFix");
-  a.innerHTML='<img src="assets/img/instagram.svg" alt="" width="19" height="19">';
-  bar.insertBefore(a,menu);
- }
-}
 $("home-title").textContent=cfg.titulo;$("home-subtitle").textContent=cfg.subtitulo;
 function card(id,c){
  const el=$(id);
